@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nim, gobelets et billes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Permanent+Marker&display=swap">
+<style>
+/* VOICE everyday classroom tool: friendly, exact, readable on a projector
+   IDEA the workshop machine itself, laid out on a classroom table
+   PICTURE numbered plastic cups holding glossy marbles, a little cup and a match in front of each
+   COLOUR birch-wood table band, white cups, marble yellow and red, cobalt for every action
+   TYPE Lexend for text, Permanent Marker for the numbers written on the cups
+   LAYOUT title and version tabs, machine full width, operator and results side by side; stacked under 860px */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15120f);--ink:light-dark(#201a14,#f3ece2);--mute:light-dark(#625a50,#bdb2a5);--panel:light-dark(#f6f2ec,#211b16);--line:light-dark(#e3d9cb,#3c322a);--perdu:light-dark(#cdbfac,#5d5046);--bois:light-dark(#e9cc9b,#4a3524);--grain:light-dark(rgb(140 90 30/.09),rgb(0 0 0/.2));--acc:light-dark(#2346d8,#a2b2ff);--acc-ink:light-dark(#fff,#111735);--alerte:light-dark(#c42a21,#ff9084);--alerte-ink:light-dark(#fff,#2b0805);--verre:light-dark(#fffefb,#e7e2d9);--verre-o:light-dark(#d5cdc0,#a9a093);--jaune:#f7c61c;--rouge:#e3392e;--bleu:#2f8fe8}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
+button{touch-action:manipulation}
+.band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.tete{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
+h1{font-size:clamp(28px,3.8vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+.titre{flex:1 1 440px}
+.titre p{margin:0;color:var(--mute);max-width:60ch}
+.onglets{display:flex;gap:8px;flex:0 1 420px}
+.onglets a{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 16px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;line-height:1.3}
+.onglets a span{font-size:14px;color:var(--mute)}
+.onglets a:hover{border-color:var(--acc)}
+.onglets a[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.onglets a[aria-selected=true] span{color:inherit}
+a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.table{background-color:var(--bois);background-image:repeating-linear-gradient(0deg,transparent 0 11px,var(--grain) 11px 12px),linear-gradient(rgb(255 255 255/.14),rgb(0 0 0/.06));border-block:1px solid color-mix(in srgb,var(--bois),#000 18%)}
+.barre{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-bottom:clamp(12px,2vw,22px)}
+.reste{margin:0;font-size:18px}
+.reste b{font-size:30px;font-variant-numeric:tabular-nums}
+.reserve{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);font-size:14px}
+.reserve b{font-size:16px}
+.tas{display:flex;gap:2px}
+.plateau{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:clamp(4px,1.3vw,20px);max-width:calc(var(--n,8)*130px);margin:0 auto}
+.col{display:flex;flex-direction:column;align-items:center}
+.verre{position:relative;width:100%;aspect-ratio:4/5;border-radius:6px}
+.col.actif .verre{cursor:pointer;outline:3px solid var(--acc);outline-offset:4px}
+.corps{position:absolute;inset:0;background:linear-gradient(90deg,var(--verre-o),var(--verre) 24%,var(--verre) 60%,var(--verre-o))}
+.verre .corps{clip-path:polygon(2% 0,98% 0,86% 100%,14% 100%)}
+.verre .corps::before{content:"";position:absolute;inset:0 0 auto;height:6%;background:var(--verre-o);opacity:.6}
+.num{position:absolute;inset:6% 0 auto;text-align:center;font:400 clamp(15px,2.6vw,30px)/1 "Permanent Marker",cursive;color:#2a2521}
+.billes{position:absolute;left:17%;right:17%;top:25%;bottom:4%;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center}
+.billes .b{width:calc(100%/var(--p,2))}
+.b{display:block;aspect-ratio:1}
+.b::before{content:"";display:block;height:100%;border-radius:50%;transform:scale(.88)}
+.b::before,.dot,.vol{background:radial-gradient(circle at 34% 30%,rgb(255 255 255/.92) 0 8%,rgb(255 255 255/0) 26%),radial-gradient(circle,var(--c) 50%,color-mix(in srgb,var(--c),#000 40%) 100%)}
+.c0{--c:var(--jaune)}.c1{--c:var(--rouge)}.c2{--c:var(--bleu)}
+.bar{display:flex;width:74%;height:7px;margin:8px 0 3px;border-radius:4px;overflow:hidden;background:rgb(0 0 0/.12)}
+.bar i{display:block}
+.bar i.c0{background:var(--jaune)}.bar i.c1{background:var(--rouge)}.bar i.c2{background:var(--bleu)}
+.cpt{display:flex;flex-direction:column;align-items:center;min-height:calc(var(--k,2)*1.35em);font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
+.cpt span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
+.godet{position:relative;width:66%;aspect-ratio:5/3;margin-top:8px;border-radius:4px}
+.godet .corps{clip-path:polygon(0 0,100% 0,84% 100%,16% 100%)}
+.godet .b{position:absolute;left:27%;width:46%;bottom:6%}
+.godet.ok{outline:2px solid var(--acc);outline-offset:3px}
+.godet.ko{outline:2px dashed var(--alerte);outline-offset:3px}
+.allu{all:unset;position:relative;display:block;width:100%;height:clamp(54px,8vw,96px);margin-top:10px;border-radius:8px}
+.allu::before{content:"";position:absolute;left:50%;top:13%;bottom:2%;width:clamp(5px,.75vw,8px);translate:-50% 0;border-radius:2px;background:linear-gradient(90deg,#c99d62,#f4dfba 45%,#c19358)}
+.allu::after{content:"";position:absolute;left:50%;top:3%;width:clamp(9px,1.3vw,14px);height:13%;translate:-50% 0;border-radius:50% 50% 42% 42%;background:radial-gradient(circle at 40% 30%,#ff8a70,#b3241a 72%)}
+.allu.prise::before,.allu.prise::after{opacity:.15}
+.allu.part::before,.allu.part::after{animation:part .42s ease-in both}
+@keyframes part{0%{opacity:1;transform:none}40%{opacity:1;transform:translateY(-16px) rotate(12deg)}100%{opacity:.15;transform:none}}
+button.allu{cursor:pointer}
+.allu.vise::before,.allu.vise::after{transform:translateY(-8px)}
+button.allu:focus-visible{outline:3px solid var(--acc);outline-offset:0}
+.verre.pulse .corps{animation:pulse .8s ease-out}
+@keyframes pulse{30%{transform:scale(1.07)}}
+.vol{position:fixed;z-index:40;border-radius:50%;pointer-events:none}
+.jeu{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);gap:clamp(18px,2.6vw,36px);align-items:start}
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.4vw,52px);align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,28px)}
+.panel h2{font-size:clamp(22px,2.4vw,28px);line-height:1.15;letter-spacing:-.01em;margin:0 0 10px;text-wrap:balance}
+.panel h3{font-size:16px;margin:18px 0 6px}
+.etat p{margin:0 0 8px;max-width:62ch}
+.etat ul{margin:4px 0 10px;padding-left:0;list-style:none}
+.etat li{display:flex;align-items:center;gap:8px;margin:3px 0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
+.btn{font:inherit;font-weight:500;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--acc);background:var(--acc);color:var(--acc-ink);cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.second{background:transparent;color:var(--acc)}
+.btn.jeter{background:var(--alerte);border-color:var(--alerte);color:var(--alerte-ink)}
+.btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
+.liens{display:flex;flex-wrap:wrap;gap:0 22px}
+.lien{font:inherit;font-size:15px;background:none;border:0;padding:0;min-height:44px;color:var(--acc);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.lien:disabled{opacity:.4;cursor:not-allowed}
+.auto{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px;cursor:pointer}
+.auto input{width:20px;height:20px;margin:0;accent-color:var(--acc)}
+.log{margin:0;padding-left:1.6em;font-size:15px;color:var(--mute)}
+.log li{margin:3px 0}
+.log b{color:var(--ink);font-weight:500}
+.vide{color:var(--mute);font-size:15px;margin:0}
+.chiffres{display:flex;flex-wrap:wrap;gap:6px 32px;margin:6px 0 14px}
+.chiffres div{display:flex;flex-direction:column}
+.chiffres dt{font-size:14px;color:var(--mute)}
+.chiffres dd{margin:0;font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.fig{position:relative;height:210px}
+.fig.vide{height:72px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.fig text{font:13px Lexend,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.legende{font-size:14px;color:var(--mute);margin:8px 0 0}
+.entr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+select,input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--verre-o);border-radius:10px;background:var(--bg);color:var(--ink)}
+.note{font-size:14px;color:var(--mute);margin:4px 0 0;flex-basis:100%}
+.regles{padding-top:clamp(4px,1.6vw,22px)}
+.regles>div+div{margin-top:14px}
+.regles h2{font-size:20px;margin:0 0 6px}
+.regles p{margin:0 0 10px;max-width:62ch}
+.plus{padding-top:0}
+.plus details{border-top:1px solid var(--line);padding-top:6px}
+summary{cursor:pointer;font-weight:500;font-size:18px;min-height:44px;display:flex;align-items:center}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px 24px;margin:10px 0 16px;align-items:end}
+.form label{display:flex;flex-direction:column;gap:6px;font-size:15px}
+fieldset{border:0;padding:0;margin:0}
+legend{font-size:15px;padding:0;margin-bottom:2px}
+.radios{display:flex;flex-wrap:wrap;gap:0 18px}
+.radios label{flex-direction:row;align-items:center;gap:8px;min-height:44px}
+.radios input{width:18px;height:18px;margin:0;accent-color:var(--acc)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin:4px 0 16px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
+th{font-weight:500;color:var(--mute);font-size:14px}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pied{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
+.pied p{margin:0;max-width:90ch}
+.pied a{color:var(--acc)}
+@media(max-width:1000px){.jeu{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.reste b{font-size:24px}.titre p{font-size:15px}.godet{margin-top:6px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){.allu.part::before,.allu.part::after,.verre.pulse .corps{animation:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in tete">
+  <div class="titre">
+    <h1>La machine qui apprend le jeu de Nim</h1>
+    <p>Des verres, des billes et des allumettes&nbsp;: jouez contre la machine, punissez-la ou récompensez-la à la fin de chaque partie, et regardez-la apprendre.</p>
+  </div>
+  <nav class="onglets" role="tablist" aria-label="Version de l’expérience">
+    <a role="tab" id="tab-1" href="#version-1" aria-selected="true"><b>Version 1</b><span>punition seule</span></a>
+    <a role="tab" id="tab-2" href="#version-2" aria-selected="false"><b>Version 2</b><span>punition et récompense</span></a>
+  </nav>
+</div></header>
+
+<main>
+<section class="band table" aria-label="La machine"><div class="in jeu">
+  <div class="machine">
+    <div class="barre">
+      <p class="reste" id="reste">Il reste <b>8</b> allumettes</p>
+      <div class="reserve" id="reserve"><span>Réserve</span></div>
+    </div>
+    <div class="plateau" id="plateau"></div>
+  </div>
+  <section class="panel" id="op" aria-labelledby="etat-titre">
+    <div class="etat" aria-live="polite">
+      <h2 id="etat-titre">À la machine de jouer</h2>
+      <div id="etat-texte"></div>
+    </div>
+    <div class="actions" id="actions"></div>
+    <div class="liens" id="liens"></div>
+    <label class="auto"><input type="checkbox" id="auto"> La machine tire sa bille toute seule</label>
+    <h3>Déroulé de la partie</h3>
+    <div id="log"><p class="vide">Aucun coup joué pour l’instant.</p></div>
+  </section>
+</div></section>
+
+<div class="band"><div class="in duo">
+  <section class="panel" id="res" aria-labelledby="constat">
+    <h2 id="constat">Aucune partie terminée pour l’instant</h2>
+    <dl class="chiffres" id="chiffres"></dl>
+    <div class="fig" id="fig"><svg id="courbe" role="img" aria-label="Résultats des parties"></svg></div>
+    <p class="legende">Courbe&nbsp;: part des parties gagnées par la machine sur les 10 dernières. Carrés&nbsp;: une case par partie, pleine si la machine a gagné.</p>
+    <form class="entr" id="f-entr">
+      <label for="e-adv">Faire jouer la machine contre</label>
+      <select id="e-adv"><option value="expert">un joueur expert</option><option value="hasard">un joueur qui joue au hasard</option></select>
+      <select id="e-nb" aria-label="Nombre de parties"><option value="10">10 parties</option><option value="20">20 parties</option><option value="50">50 parties</option><option value="200">200 parties</option></select>
+      <button class="btn second" type="submit">Lancer</button>
+      <p class="note" id="e-note">Les parties sont jouées instantanément, avec la règle d’apprentissage de cette version.</p>
+    </form>
+    <div class="liens"><button class="lien" id="b-raz" type="button">Remettre cette machine à zéro</button></div>
+  </section>
+
+  <section class="regles" aria-label="Règles">
+  <div>
+    <h2>Le jeu</h2>
+    <p>On pose <b data-t="N">8</b> allumettes sur la table. Chacun son tour, on en prend <b data-t="coups">1 ou 2</b>. Celui ou celle qui prend la dernière a gagné. <span data-t="debut">La machine commence.</span></p>
+  </div>
+  <div>
+    <h2>Comment la machine joue</h2>
+    <p>Chaque verre porte un numéro&nbsp;: le nombre d’allumettes qui restent. Au tour de la machine, on tire une bille au hasard dans ce verre et on la pose dans le petit gobelet devant lui. <span data-t="couleurs">Jaune&nbsp;: elle prend 1 allumette. Rouge&nbsp;: elle prend 2 allumettes.</span></p>
+    <p>Au départ, chaque verre contient <b data-t="init">2</b> billes de chaque couleur possible<span data-t="sauf">, sauf le verre 1 (jaunes seulement)</span>.</p>
+  </div>
+  <div>
+    <h2>Comment elle apprend</h2>
+    <p><b>Version 1.</b> Si la machine perd, on jette toutes les billes qu’elle a jouées&nbsp;: c’est la punition. Si elle gagne, on les remet dans leurs verres.</p>
+    <p><b>Version 2.</b> En plus, si elle gagne, chaque bille jouée retourne dans son verre avec une deuxième bille de la même couleur&nbsp;: c’est la récompense.</p>
+    <p>Si un verre se vide, on y remet <span data-t="init">2</span> billes de chaque couleur. D’après l’article, la machine devient assez bonne en 10 à 15 parties et excellente vers 20.</p>
+  </div>
+  </section>
+</div></div>
+
+<section class="band plus" aria-label="Réglages et stratégie"><div class="in">
+  <details id="d-reglages">
+    <summary>Réglages de l’expérience</summary>
+    <form id="f-reglages" class="form">
+      <label>Allumettes au départ<input type="number" id="r-n" min="4" max="12" step="1" inputmode="numeric" value="8"></label>
+      <label>Coups permis<select id="r-coups"><option value="12">1 ou 2 allumettes</option><option value="123">1, 2 ou 3 allumettes</option><option value="134">1, 3 ou 4 allumettes</option></select></label>
+      <label>Billes de chaque couleur au départ<input type="number" id="r-init" min="1" max="5" step="1" inputmode="numeric" value="2"></label>
+      <fieldset><legend>Qui commence&nbsp;?</legend><div class="radios"><label><input type="radio" name="r-debut" id="r-debut-m" value="machine" checked> La machine</label><label><input type="radio" name="r-debut" id="r-debut-h" value="humain"> Vous</label></div></fieldset>
+      <div><button class="btn" type="submit">Appliquer</button><p class="note" id="r-note"></p></div>
+    </form>
+  </details>
+  <details id="d-strat">
+    <summary>Pour l’enseignant&nbsp;: la stratégie gagnante</summary>
+    <p id="strat-texte"></p>
+    <div class="scroll"><table id="strat"></table></div>
+  </details>
+</div></section>
+</main>
+
+<footer class="band pied"><div class="in">
+  <p>D’après Olivier Druet, <a href="https://culturesciencesphysique.ens-lyon.fr/ressource/IA-Nim-1.xml">«&nbsp;Intelligence artificielle et jeu de Nim (1/2)&nbsp;: fonctionnement de l’apprentissage par renforcement&nbsp;»</a>, CultureSciences-Physique, ENS de Lyon, 2023. Atelier imaginé par Éric Duchêne et Aline Parreau.</p>
+</div></footer>
+
+<script>
+{
+const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
+const COUL = [{nom: 'jaune', pl: 'jaunes'}, {nom: 'rouge', pl: 'rouges'}, {nom: 'bleue', pl: 'bleues'}];
+const PRESETS = {'12': [1, 2], '123': [1, 2, 3], '134': [1, 3, 4]};
+const DEFAUT = {N: 8, coups: '12', init: 2, debut: 'machine'};
+const CLE = 'nim-gobelets-billes';
+const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const somme = a => a.reduce((x, y) => x + y, 0);
+const pl = (n, un, plus) => n + ' ' + (n > 1 ? (plus || un + 's') : un);
+const pct = x => Math.round(x * 100) + ' %';
+const liste = (a, et = 'et') => a.length < 2 ? (a[0] ?? '') : a.slice(0, -1).join(', ') + ' ' + et + ' ' + a[a.length - 1];
+const hasard = a => a[Math.floor(Math.random() * a.length)];
+const attendre = ms => new Promise(r => setTimeout(r, ms));
+const borne = (x, a, b) => Math.min(b, Math.max(a, Math.round(+x) || a));
+const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+const indices = (C, n) => C.map((k, i) => i).filter(i => C[i] <= n);
+
+/* ---------- Le moteur : la machine et ses règles, sans affichage ---------- */
+const Moteur = {
+  coups: S => PRESETS[S.coups] || PRESETS['12'],
+  verreInitial: (S, n) => Moteur.coups(S).map(k => (k <= n ? S.init : 0)),
+  machine(S) {
+    const m = {verres: [[]], godets: [-1], reste: S.N, tour: S.debut, phase: 'jeu', gagnant: null, log: [], hist: [], jetees: 0, ajoutees: 0, snaps: [], bilan: null};
+    for (let n = 1; n <= S.N; n++) { m.verres.push(Moteur.verreInitial(S, n)); m.godets.push(-1); }
+    m.snaps = [Moteur.photo(m)];
+    return m;
+  },
+  photo: m => JSON.parse(JSON.stringify({verres: m.verres, godets: m.godets, reste: m.reste, tour: m.tour, log: m.log})),
+  restaurer(m, p) { Object.assign(m, Moteur.photo(p)); m.phase = 'jeu'; m.gagnant = null; },
+  nouvellePartie(m, S) {
+    m.reste = S.N; m.godets = m.godets.map(() => -1); m.tour = S.debut;
+    m.phase = 'jeu'; m.gagnant = null; m.log = []; m.bilan = null;
+    m.snaps = [Moteur.photo(m)];
+  },
+  finDeCoup(m, qui) {
+    if (m.reste <= 0) { m.reste = 0; m.phase = 'fin'; m.gagnant = qui; }
+    else m.tour = qui === 'machine' ? 'humain' : 'machine';
+  },
+  // La machine tire une bille au hasard dans le verre « nombre d'allumettes restantes »
+  tirer(m, S, alea = Math.random) {
+    const C = Moteur.coups(S), n = m.reste;
+    let v = m.verres[n], vide = false;
+    if (!somme(v)) { v = m.verres[n] = Moteur.verreInitial(S, n); vide = true; }
+    let r = alea() * somme(v), i = 0;
+    while (i < v.length - 1 && r >= v[i]) { r -= v[i]; i++; }
+    if (!v[i]) i = v.findIndex(x => x > 0);
+    v[i]--; m.godets[n] = i; m.reste -= C[i];
+    m.log.push({qui: 'machine', n, i, k: C[i], reste: m.reste, vide});
+    Moteur.finDeCoup(m, 'machine');
+    return i;
+  },
+  jouer(m, S, k) {
+    if (!Moteur.coups(S).includes(k) || k > m.reste) return false;
+    m.snaps.push(Moteur.photo(m));
+    m.reste -= k; m.log.push({qui: 'humain', k, reste: m.reste});
+    Moteur.finDeCoup(m, 'humain');
+    return true;
+  },
+  // Fin de partie : punition (billes jetées), ou billes remises (version 1), ou doublées (version 2)
+  apprendre(m, S, version, adv = 'vous') {
+    const gagne = m.gagnant === 'machine', changes = [], vides = [];
+    m.godets.forEach((i, n) => {
+      if (i < 0) return;
+      const avant = m.verres[n].slice(); avant[i]++;
+      if (!gagne) m.jetees++;
+      else { m.verres[n][i] += version === 2 ? 2 : 1; if (version === 2) m.ajoutees++; }
+      m.godets[n] = -1;
+      changes.push({n, i, avant, apres: m.verres[n].slice()});
+    });
+    for (let n = 1; n <= S.N; n++) if (!somme(m.verres[n])) { m.verres[n] = Moteur.verreInitial(S, n); vides.push(n); }
+    m.hist.push({g: gagne ? 1 : 0, adv});
+    m.phase = 'appris'; m.snaps = [];
+    return (m.bilan = {gagne, version, changes, vides});
+  },
+  perdantes(S) {
+    const C = Moteur.coups(S), P = [true];
+    for (let n = 1; n <= S.N; n++) P[n] = !C.some(k => k <= n && P[n - k]);
+    return P;
+  },
+  coupAdversaire(S, reste, adv, P) {
+    const ok = Moteur.coups(S).filter(k => k <= reste);
+    const bons = adv === 'expert' ? ok.filter(k => P[reste - k]) : [];
+    return hasard(bons.length ? bons : ok);
+  },
+  entrainer(m, S, version, adv, nb) {
+    const P = Moteur.perdantes(S);
+    for (let g = 0; g < nb; g++) {
+      Moteur.nouvellePartie(m, S);
+      while (m.phase === 'jeu') {
+        if (m.tour === 'machine') Moteur.tirer(m, S);
+        else Moteur.jouer(m, S, Moteur.coupAdversaire(S, m.reste, adv, P));
+      }
+      Moteur.apprendre(m, S, version, adv);
+    }
+    Moteur.nouvellePartie(m, S);
+  }
+};
+window.NimMoteur = Moteur;
+
+/* ---------- État de la page ---------- */
+let store;
+const ui = {busy: false, cacheGodet: -1, cacheTous: false, montrer: null, parties: null, pulse: [], raz: false};
+const cur = () => store.mach[store.ui.ver];
+const neuf = () => { const S = {...DEFAUT}; return {v: 1, S, mach: {1: Moteur.machine(S), 2: Moteur.machine(S)}, ui: {ver: 1, auto: false}}; };
+function valide(d) {
+  try {
+    if (!d || d.v !== 1 || !d.S || !PRESETS[d.S.coups] || !d.mach) return null;
+    const L = PRESETS[d.S.coups].length;
+    for (const v of [1, 2]) {
+      const m = d.mach[v];
+      if (!m || m.verres.length !== d.S.N + 1 || m.verres.slice(1).some(x => x.length !== L) || !Array.isArray(m.hist) || !Array.isArray(m.snaps)) return null;
+    }
+    d.ui = d.ui || {ver: 1, auto: false};
+    return d;
+  } catch (e) { return null; }
+}
+function charger() { try { return valide(JSON.parse(localStorage.getItem(CLE))); } catch (e) { return null; } }
+function sauver() { try { localStorage.setItem(CLE, JSON.stringify(store)); } catch (e) {} }
+const verHash = () => (location.hash === '#version-2' ? 2 : location.hash === '#version-1' ? 1 : 0);
+
+/* ---------- Textes ---------- */
+const nomBilles = (c, i) => pl(c, 'bille ' + COUL[i].nom, 'billes ' + COUL[i].pl);
+const compo = (v, n, C) => { const ok = indices(C, n); return liste(ok.filter(i => v[i]).map(i => nomBilles(v[i], i)).concat(ok.filter(i => !v[i]).map(i => 'aucune bille ' + COUL[i].nom))); };
+function chances(v, n, C) {
+  const tot = somme(v), ok = indices(C, n).filter(i => v[i] > 0);
+  if (!tot) return 'Ce verre est vide&nbsp;: on le remplit à nouveau avant de tirer.';
+  if (ok.length === 1) {
+    const i = ok[0];
+    return `${v[i] === 1 ? 'Il ne reste qu’une bille ' + COUL[i].nom : 'Il n’y a que des billes ' + COUL[i].pl}&nbsp;: la machine prendra forcément ${pl(C[i], 'allumette')}.`;
+  }
+  return 'Elle a ' + liste(ok.map(i => `${v[i]} chance${v[i] > 1 ? 's' : ''} sur ${tot} de prendre ${pl(C[i], 'allumette')}`)) + '.';
+}
+function bilanHTML(b, S, C) {
+  if (!b) return '<p>Lancez une nouvelle partie.</p>';
+  let h;
+  if (!b.gagne) h = b.changes.length ? `<p>${b.changes.length > 1 ? 'Les billes jouées sont parties' : 'La bille jouée est partie'} dans la réserve. La machine a désormais moins de chances de rejouer ${b.changes.length > 1 ? 'ces coups' : 'ce coup'}.</p>` : '<p>La machine n’avait joué aucun coup&nbsp;: rien n’a changé.</p>';
+  else if (b.version === 1) h = '<p>Les billes jouées sont revenues dans leurs verres&nbsp;: le contenu de la machine n’a pas changé. En version 1, seules les défaites la font apprendre.</p>';
+  else h = '<p>Chaque verre joué a gagné une bille de la couleur jouée&nbsp;: la machine a désormais plus de chances de rejouer ces coups.</p>';
+  const lignes = b.changes.filter(c => c.avant[c.i] !== c.apres[c.i]).map(c => {
+    const t0 = somme(c.avant), t1 = somme(c.apres), a = c.avant[c.i], z = c.apres[c.i];
+    const choix = indices(C, c.n).length > 1 && t0 && t1;
+    return `<li><i class="dot c${c.i}"></i><span>Verre ${c.n}&nbsp;: ${a} → ${pl(z, COUL[c.i].nom, COUL[c.i].pl)}${choix ? ` (prendre ${C[c.i]}&nbsp;: ${pct(a / t0)} → ${pct(z / t1)})` : ''}</span></li>`;
+  });
+  if (lignes.length) h += `<ul>${lignes.join('')}</ul>`;
+  if (b.vides.length) h += `<p>${b.vides.length > 1 ? `Les verres ${liste(b.vides.map(String))} s’étaient vidés` : `Le verre ${b.vides[0]} s’était vidé`}&nbsp;: on y a remis ${S.init} ${S.init > 1 ? 'billes' : 'bille'} de chaque couleur.</p>`;
+  return h;
+}
+
+/* ---------- Dessin de la machine ---------- */
+const parLigne = t => { for (let p = 2; p <= 8; p++) if (Math.ceil(t / p) <= Math.floor(1.3 * p)) return p; return 8; };
+const capacite = p => p * Math.floor(1.3 * p);
+function billes(v, n) {
+  const seq = [];
+  v.forEach((c, i) => { for (let j = 0; j < c; j++) seq.push(i); });
+  let s = (n * 7919 + seq.length * 104729 + v[0] * 31) % 2147483647 || 1;
+  for (let j = seq.length - 1; j > 0; j--) { s = s * 16807 % 2147483647; const r = s % (j + 1); [seq[j], seq[r]] = [seq[r], seq[j]]; }
+  return seq.slice(0, capacite(parLigne(seq.length))).map(i => `<span class="b c${i}"></span>`).join('');
+}
+function rendrePlateau(m, S, C) {
+  const vis = ui.montrer ?? m.reste;
+  const actif = !ui.busy && m.phase === 'jeu' && m.tour === 'machine' ? m.reste : 0;
+  const main = !ui.busy && m.phase === 'jeu' && m.tour === 'humain';
+  let h = '';
+  for (let n = 1; n <= S.N; n++) {
+    const v = m.verres[n], g = m.godets[n], ok = indices(C, n), k = vis - n + 1;
+    const prenable = main && n <= vis && C.includes(k);
+    const montrerG = g >= 0 && !ui.cacheTous && ui.cacheGodet !== n;
+    const marque = g >= 0 && m.phase === 'fin' ? (m.gagnant === 'machine' ? ' ok' : ' ko') : '';
+    const cls = 'allu' + (n > vis ? ' prise' : '') + (ui.parties && n >= ui.parties[0] && n <= ui.parties[1] ? ' part' : '');
+    h += `<div class="col${n === actif ? ' actif' : ''}">` +
+      `<div class="verre${ui.pulse.includes(n) ? ' pulse' : ''}" id="verre-${n}" role="img" aria-label="Verre ${n} : ${compo(v, n, C)}"><span class="corps"><span class="billes" style="--p:${parLigne(somme(v))}">${billes(v, n)}</span></span><span class="num">${n}</span></div>` +
+      `<div class="bar" aria-hidden="true">${ok.map(i => (v[i] ? `<i class="c${i}" style="flex:${v[i]}"></i>` : '')).join('')}</div>` +
+      `<div class="cpt" aria-hidden="true">${ok.map(i => `<span><i class="dot c${i}"></i>${v[i]}</span>`).join('')}</div>` +
+      `<div class="godet${marque}" id="godet-${n}"><span class="corps"></span>${montrerG ? `<span class="b c${g}"></span>` : ''}</div>` +
+      (prenable ? `<button class="${cls}" type="button" data-k="${k}" data-n="${n}" aria-label="Prendre ${pl(k, 'allumette')}"></button>` : `<div class="${cls}" aria-hidden="true"></div>`) +
+      '</div>';
+  }
+  const p = $('#plateau');
+  p.style.setProperty('--n', S.N);
+  p.style.setProperty('--k', C.length);
+  p.innerHTML = h;
+  const r = ui.montrer ?? m.reste;
+  $('#reste').innerHTML = r ? `Il reste <b>${r}</b> allumette${r > 1 ? 's' : ''}` : 'Plus aucune allumette';
+}
+function rendreReserve(m, C, ver) {
+  $('#reserve').innerHTML = `<span class="tas" aria-hidden="true">${C.map((k, i) => `<i class="dot c${i}"></i>`).join('')}</span><span>Réserve</span>` +
+    `<span><b>${m.jetees}</b> ${m.jetees > 1 ? 'billes jetées' : 'bille jetée'}</span>` +
+    (ver === 2 ? `<span><b>${m.ajoutees}</b> ${m.ajoutees > 1 ? 'billes ajoutées' : 'bille ajoutée'}</span>` : '');
+}
+
+/* ---------- Panneau de l'opérateur ---------- */
+function rendreOperateur(m, S, C, ver) {
+  const n = m.reste, off = ui.busy ? ' disabled' : '';
+  let titre, texte, actions;
+  if (m.phase === 'jeu' && m.tour === 'machine') {
+    titre = 'À la machine de jouer';
+    texte = `<p>Il reste ${pl(n, 'allumette')}. On tire une bille au hasard dans le verre ${n}, qui contient ${compo(m.verres[n], n, C)}.</p><p>${chances(m.verres[n], n, C)}</p>`;
+    actions = `<button class="btn" id="b-tirer" type="button"${off}>Tirer une bille du verre ${n}</button>`;
+  } else if (m.phase === 'jeu') {
+    titre = 'À vous de jouer';
+    texte = `<p>Il reste ${pl(n, 'allumette')}. Combien en prenez-vous&nbsp;? Vous pouvez aussi cliquer directement sur les allumettes.</p>`;
+    actions = C.map(k => `<button class="btn" type="button" data-prendre="${k}"${k > n || ui.busy ? ' disabled' : ''}>Prendre ${pl(k, 'allumette')}</button>`).join('');
+  } else if (m.phase === 'fin') {
+    const nb = m.godets.filter(i => i >= 0).length;
+    if (m.gagnant === 'humain') {
+      titre = 'Vous avez gagné, la machine a perdu';
+      texte = nb ? `<p>Vous avez pris la dernière allumette. <b>Punition</b>&nbsp;: ${nb > 1 ? `les ${nb} billes jouées par la machine, posées dans les petits gobelets, ne retournent pas dans leurs verres` : 'la bille jouée par la machine, posée dans un petit gobelet, ne retourne pas dans son verre'}. Elle aura moins de chances de rejouer ${nb > 1 ? 'ces coups' : 'ce coup'}.</p>` : '<p>Vous avez pris toutes les allumettes d’un coup&nbsp;: la machine n’a pas joué, il n’y a rien à jeter.</p>';
+      actions = `<button class="btn jeter" id="b-apprendre" type="button"${off}>${nb ? 'Jeter toutes les billes jouées' : 'Continuer'}</button>`;
+    } else if (ver === 1) {
+      titre = 'La machine a gagné';
+      texte = '<p>Elle a pris la dernière allumette. Dans la version 1, on ne la récompense pas&nbsp;: on remet simplement les billes jouées dans leurs verres.</p>';
+      actions = `<button class="btn" id="b-apprendre" type="button"${off}>Remettre les billes dans leurs verres</button>`;
+    } else {
+      titre = 'La machine a gagné';
+      texte = `<p>Elle a pris la dernière allumette. <b>Récompense</b>&nbsp;: ${nb > 1 ? 'chaque bille jouée retourne dans son verre' : 'la bille jouée retourne dans son verre'} avec une deuxième bille de la même couleur, prise dans la réserve. Elle aura plus de chances de rejouer ${nb > 1 ? 'ces coups' : 'ce coup'}.</p>`;
+      actions = `<button class="btn" id="b-apprendre" type="button"${off}>Doubler les coups gagnants</button>`;
+    }
+  } else {
+    const b = m.bilan;
+    titre = !b ? 'Prêt pour une partie' : !b.gagne ? 'Billes jetées' : b.version === 2 ? 'Coups gagnants doublés' : 'Billes remises en place';
+    texte = bilanHTML(b, S, C);
+    actions = `<button class="btn" id="b-nouvelle" type="button"${off}>Nouvelle partie</button>`;
+  }
+  $('#etat-titre').textContent = titre;
+  $('#etat-texte').innerHTML = texte;
+  $('#actions').innerHTML = actions;
+  let liens = '';
+  if (m.phase === 'jeu' || m.phase === 'fin') {
+    if (m.snaps.length > 1) liens += `<button class="lien" id="b-annuler" type="button"${off}>Annuler mon dernier coup</button>`;
+    if (m.log.length) liens += `<button class="lien" id="b-recommencer" type="button"${off}>Recommencer cette partie</button>`;
+  }
+  $('#liens').innerHTML = liens;
+  $('#log').innerHTML = m.log.length ? '<ol class="log">' + m.log.map(e => (e.qui === 'machine'
+    ? `<li><b>Machine</b>&nbsp;: ${e.vide ? 'verre vide rempli à nouveau, puis ' : ''}bille ${COUL[e.i].nom} tirée du verre ${e.n}, elle prend ${pl(e.k, 'allumette')}. Reste ${e.reste}.</li>`
+    : `<li><b>Vous</b>&nbsp;: vous prenez ${pl(e.k, 'allumette')}. Reste ${e.reste}.</li>`)).join('') + '</ol>'
+    : '<p class="vide">Aucun coup joué pour l’instant.</p>';
+}
+
+/* ---------- Résultats ---------- */
+function rendreResultats(m) {
+  const h = m.hist, G = h.length, W = h.filter(p => p.g).length, w = h.slice(-10).filter(p => p.g).length;
+  $('#constat').textContent = !G ? 'Aucune partie terminée pour l’instant' : G <= 10 ? `La machine a gagné ${W} partie${W > 1 ? 's' : ''} sur ${G}` : `La machine a gagné ${w} des 10 dernières parties`;
+  $('#chiffres').innerHTML = [['Parties', G], ['Gagnées', W], ['Perdues', G - W]].map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('');
+  $('#fig').classList.toggle('vide', !G);
+  dessinerCourbe();
+}
+function dessinerCourbe() {
+  const s = $('#courbe'), W = s.clientWidth, H = s.clientHeight;
+  if (!W || !H || !store) return;
+  const h = cur().hist, G = h.length;
+  if (!G) { s.innerHTML = `<text x="${W / 2}" y="${H / 2}" text-anchor="middle">Les parties terminées s’afficheront ici.</text>`; s.setAttribute('aria-label', 'Aucune partie terminée'); return; }
+  const L = 46, R = 10, T = 10, B = 40, pw = W - L - R, ph = H - T - B, pas = pw / G;
+  const x = i => L + (i + 0.5) * pas, y = v => T + (1 - v) * ph;
+  let g = '';
+  for (const v of [0, 0.5, 1]) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v * 100} %</text>`;
+  const pts = h.map((_, i) => { const a = Math.max(0, i - 9); let n = 0; for (let j = a; j <= i; j++) n += h[j].g; return x(i).toFixed(1) + ',' + y(n / (i - a + 1)).toFixed(1); });
+  if (G > 1) g += `<polygon points="${x(0).toFixed(1)},${y(0)} ${pts.join(' ')} ${x(G - 1).toFixed(1)},${y(0)}" fill="var(--acc)" opacity=".12"/><polyline points="${pts.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  else g += `<circle cx="${x(0)}" cy="${y(h[0].g)}" r="4" fill="var(--acc)"/>`;
+  const cw = Math.max(1, Math.min(14, pas - (pas > 5 ? 2 : 0))), yc = H - B + 8;
+  g += h.map((p, i) => `<rect x="${(x(i) - cw / 2).toFixed(1)}" y="${yc}" width="${cw.toFixed(1)}" height="10" rx="${cw > 4 ? 2 : 0}" fill="${p.g ? 'var(--acc)' : 'var(--perdu)'}"/>`).join('');
+  g += `<text x="${x(0)}" y="${H - 4}" text-anchor="${G > 1 ? 'start' : 'middle'}">partie 1</text>`;
+  if (G > 1) g += `<text x="${x(G - 1)}" y="${H - 4}" text-anchor="end">${G}</text>`;
+  s.innerHTML = g;
+  const w = h.slice(-10).filter(p => p.g).length;
+  s.setAttribute('aria-label', `${G} parties terminées. Sur les ${Math.min(10, G)} dernières, la machine en a gagné ${w}.`);
+}
+
+/* ---------- Règles et stratégie ---------- */
+function rendreRegles(S, C) {
+  $$('[data-t=N]').forEach(e => { e.textContent = S.N; });
+  $$('[data-t=coups]').forEach(e => { e.textContent = liste(C.map(String), 'ou'); });
+  $$('[data-t=init]').forEach(e => { e.textContent = S.init; });
+  $$('[data-t=debut]').forEach(e => { e.textContent = S.debut === 'humain' ? 'Vous commencez.' : 'La machine commence.'; });
+  $$('[data-t=couleurs]').forEach(e => { e.textContent = C.map((k, i) => `${cap(COUL[i].nom)} : elle prend ${pl(k, 'allumette')}.`).join(' '); });
+  const sauf = [];
+  for (let n = 1; n <= S.N; n++) { const ok = indices(C, n); if (ok.length < C.length) sauf.push(`le verre ${n} (${liste(ok.map(i => COUL[i].pl))} seulement)`); }
+  $$('[data-t=sauf]').forEach(e => { e.textContent = sauf.length ? ', sauf ' + liste(sauf) : ''; });
+}
+function rendreStrategie(m, S, C) {
+  const P = Moteur.perdantes(S), perd = [];
+  for (let n = 1; n <= S.N; n++) if (P[n]) perd.push(String(n));
+  $('#strat-texte').textContent = (perd.length
+    ? `Les positions perdantes, pour qui doit jouer, sont ${liste(perd)} allumette${perd.length > 1 || +perd[0] > 1 ? 's' : ''}. Pour gagner, il faut toujours en laisser ${liste(perd, 'ou')} à l’adversaire, puis prendre la dernière. `
+    : 'Avec ces règles, aucune position n’est perdante avant la fin. ') +
+    (P[S.N] ? `Avec ${S.N} allumettes au départ, c’est le second joueur qui peut gagner à coup sûr : si la machine commence contre un expert, elle perd à tous les coups.`
+      : `Avec ${S.N} allumettes au départ, c’est le premier joueur qui peut gagner à coup sûr : c’est pourquoi on fait commencer la machine.`) +
+    ' Le tableau montre, pour la machine de cette version, la probabilité de tirer un bon coup dans chaque verre.';
+  let h = '<thead><tr><th>Verre</th><th>Bon coup</th><th class="n">Probabilité de le jouer</th></tr></thead><tbody>';
+  for (let n = S.N; n >= 1; n--) {
+    const v = m.verres[n], tot = somme(v), bons = indices(C, n).filter(i => P[n - C[i]]);
+    h += `<tr><td>${n}</td><td>${bons.length ? liste(bons.map(i => `prendre ${C[i]} (bille ${COUL[i].nom})`), 'ou') : 'aucun&nbsp;: position perdante'}</td><td class="n">${bons.length && tot ? pct(somme(bons.map(i => v[i])) / tot) : '—'}</td></tr>`;
+  }
+  $('#strat').innerHTML = h + '</tbody>';
+}
+
+function rendre() {
+  const m = cur(), S = store.S, C = Moteur.coups(S), ver = store.ui.ver;
+  for (const v of [1, 2]) $('#tab-' + v).setAttribute('aria-selected', String(v === ver));
+  rendrePlateau(m, S, C);
+  rendreReserve(m, C, ver);
+  rendreOperateur(m, S, C, ver);
+  rendreResultats(m);
+  rendreRegles(S, C);
+  rendreStrategie(m, S, C);
+}
+
+/* ---------- Animations ---------- */
+function centre(sel, bille) {
+  const el = $(sel);
+  if (!el) return null;
+  const r = el.getBoundingClientRect();
+  return {x: r.left + r.width / 2, y: bille ? r.bottom - r.height * 0.06 - r.width * 0.23 : r.top + r.height / 2};
+}
+const taille = n => { const g = $('#godet-' + n); return g ? Math.max(10, g.getBoundingClientRect().width * 0.46) : 18; };
+function vol(a, b, i, retard = 0, t = 18) {
+  if (reduit || !a || !b) return Promise.resolve();
+  const el = document.createElement('span');
+  el.className = 'vol c' + i;
+  el.style.cssText = `left:${a.x - t / 2}px;top:${a.y - t / 2}px;width:${t}px;height:${t}px`;
+  document.body.append(el);
+  const dx = b.x - a.x, dy = b.y - a.y, haut = Math.max(36, Math.abs(dx) * 0.25), images = [];
+  for (let s = 0; s <= 12; s++) {
+    const u = s / 12, e = u < 0.5 ? 2 * u * u : 1 - ((2 - 2 * u) ** 2) / 2;
+    images.push({transform: `translate(${(dx * e).toFixed(1)}px,${(dy * e - haut * 4 * e * (1 - e)).toFixed(1)}px)`});
+  }
+  return el.animate(images, {duration: 560, delay: retard, fill: 'both'}).finished.catch(() => {}).then(() => el.remove());
+}
+function focusPrincipal() {
+  const a = document.activeElement;
+  if (a && a !== document.body && !a.closest('#op, #plateau')) return;
+  const b = $('#actions .btn:not(:disabled)');
+  if (b) b.focus({preventScroll: true});
+}
+
+/* ---------- Actions ---------- */
+let minuteur = 0;
+function planifier() {
+  clearTimeout(minuteur);
+  const m = cur();
+  if (store.ui.auto && !ui.busy && m.phase === 'jeu' && m.tour === 'machine') minuteur = setTimeout(tirage, reduit ? 300 : 800);
+}
+function suite() { focusPrincipal(); planifier(); }
+async function tirage() {
+  const m = cur(), S = store.S;
+  if (ui.busy || m.phase !== 'jeu' || m.tour !== 'machine') return;
+  clearTimeout(minuteur);
+  const n = m.reste, depart = centre(`#verre-${n} .billes`), t = taille(n);
+  ui.busy = true;
+  const i = Moteur.tirer(m, S);
+  ui.cacheGodet = n; ui.montrer = n;
+  rendre(); sauver();
+  await vol(depart, centre('#godet-' + n, true), i, 0, t);
+  ui.cacheGodet = -1; ui.montrer = null; ui.parties = [m.reste + 1, n];
+  rendre();
+  await attendre(reduit ? 0 : 430);
+  ui.parties = null; ui.busy = false;
+  rendre(); suite();
+}
+async function jouer(k) {
+  const m = cur(), avant = m.reste;
+  if (ui.busy || m.phase !== 'jeu' || m.tour !== 'humain') return;
+  if (!Moteur.jouer(m, store.S, k)) return;
+  ui.busy = true; ui.parties = [m.reste + 1, avant];
+  rendre(); sauver();
+  await attendre(reduit ? 0 : 430);
+  ui.parties = null; ui.busy = false;
+  rendre(); suite();
+}
+async function apprendre() {
+  const m = cur(), S = store.S, ver = store.ui.ver;
+  if (ui.busy || m.phase !== 'fin') return;
+  ui.busy = true;
+  const gagne = m.gagnant === 'machine', res = centre('#reserve'), vols = [];
+  let j = 0;
+  m.godets.forEach((i, n) => {
+    if (i < 0) return;
+    const a = centre(`#godet-${n} .b`), g = centre(`#verre-${n} .billes`), t = taille(n);
+    vols.push(vol(a, gagne ? g : res, i, j * 110, t));
+    if (gagne && ver === 2) vols.push(vol(res, g, i, j * 110 + 180, t));
+    j++;
+  });
+  ui.cacheTous = true; rendre();
+  await Promise.all(vols);
+  const b = Moteur.apprendre(m, S, ver, 'vous');
+  ui.cacheTous = false; ui.busy = false;
+  ui.pulse = b.changes.filter(c => c.avant[c.i] !== c.apres[c.i]).map(c => c.n).concat(b.vides);
+  rendre(); sauver();
+  ui.pulse = [];
+  focusPrincipal();
+}
+function nouvelle() {
+  const m = cur();
+  if (ui.busy || m.phase !== 'appris') return;
+  Moteur.nouvellePartie(m, store.S);
+  rendre(); sauver(); suite();
+}
+function annuler() {
+  const m = cur();
+  if (ui.busy || m.snaps.length < 2 || m.phase === 'appris') return;
+  clearTimeout(minuteur);
+  Moteur.restaurer(m, m.snaps.pop());
+  rendre(); sauver(); suite();
+}
+function recommencer() {
+  const m = cur();
+  if (ui.busy || !m.snaps.length || m.phase === 'appris') return;
+  clearTimeout(minuteur);
+  Moteur.restaurer(m, m.snaps[0]);
+  m.snaps = [Moteur.photo(m)];
+  rendre(); sauver(); suite();
+}
+let razT = 0;
+function raz() {
+  if (ui.busy) return;
+  const b = $('#b-raz'), txt = 'Remettre cette machine à zéro';
+  clearTimeout(razT);
+  if (!ui.raz) {
+    ui.raz = true; b.textContent = 'Confirmer : tout effacer pour cette version';
+    razT = setTimeout(() => { ui.raz = false; b.textContent = txt; }, 4000);
+    return;
+  }
+  ui.raz = false; b.textContent = txt;
+  store.mach[store.ui.ver] = Moteur.machine(store.S);
+  rendre(); sauver(); planifier();
+}
+
+/* ---------- Réglages ---------- */
+function lireReglages() {
+  const c = $('#r-coups').value;
+  return {N: borne($('#r-n').value, 4, 12), coups: PRESETS[c] ? c : '12', init: borne($('#r-init').value, 1, 5), debut: $('#r-debut-h').checked ? 'humain' : 'machine'};
+}
+function majNote() {
+  const R = lireReglages(), S = store.S;
+  const struct = R.N !== S.N || R.coups !== S.coups || R.init !== S.init;
+  $('#r-note').textContent = struct ? 'Appliquer remettra les deux machines à zéro.' : R.debut !== S.debut ? 'Le changement s’appliquera dès la prochaine partie.' : '';
+}
+function remplirReglages() {
+  const S = store.S;
+  $('#r-n').value = S.N; $('#r-coups').value = S.coups; $('#r-init').value = S.init;
+  $(S.debut === 'humain' ? '#r-debut-h' : '#r-debut-m').checked = true;
+  majNote();
+}
+function appliquer() {
+  if (ui.busy) return;
+  const R = lireReglages(), S = store.S, struct = R.N !== S.N || R.coups !== S.coups || R.init !== S.init;
+  store.S = R;
+  if (struct) store.mach = {1: Moteur.machine(R), 2: Moteur.machine(R)};
+  else for (const v of [1, 2]) { const m = store.mach[v]; if (m.phase === 'jeu' && !m.log.length) Moteur.nouvellePartie(m, R); }
+  remplirReglages(); rendre(); sauver(); planifier();
+  $('#r-note').textContent = struct ? 'Réglages appliqués : les deux machines repartent de zéro.' : 'Réglages appliqués.';
+}
+
+/* ---------- Branchements ---------- */
+document.addEventListener('click', e => {
+  const t = e.target.closest('button, .verre, a[role=tab]');
+  if (!t) return;
+  if (t.matches('a[role=tab]')) { if (ui.busy) e.preventDefault(); return; }
+  if (t.id === 'b-tirer' || (t.classList.contains('verre') && t.closest('.col.actif'))) tirage();
+  else if (t.dataset.prendre) jouer(+t.dataset.prendre);
+  else if (t.matches('button.allu')) jouer(+t.dataset.k);
+  else if (t.id === 'b-apprendre') apprendre();
+  else if (t.id === 'b-nouvelle') nouvelle();
+  else if (t.id === 'b-annuler') annuler();
+  else if (t.id === 'b-recommencer') recommencer();
+  else if (t.id === 'b-raz') raz();
+});
+const plateau = $('#plateau');
+const viser = j => { const r = cur().reste; plateau.querySelectorAll('.allu').forEach((el, idx) => el.classList.toggle('vise', j > 0 && idx + 1 >= j && idx + 1 <= r)); };
+plateau.addEventListener('pointerover', e => { const a = e.target.closest('button.allu'); viser(a ? +a.dataset.n : 0); });
+plateau.addEventListener('pointerleave', () => viser(0));
+plateau.addEventListener('focusin', e => { const a = e.target.closest('button.allu'); viser(a ? +a.dataset.n : 0); });
+plateau.addEventListener('focusout', () => viser(0));
+addEventListener('keydown', e => {
+  if (!store || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, select, textarea')) return;
+  const k = +e.key, m = cur();
+  if (k && m.phase === 'jeu' && m.tour === 'humain' && Moteur.coups(store.S).includes(k) && k <= m.reste) { e.preventDefault(); jouer(k); }
+});
+addEventListener('hashchange', () => {
+  const v = verHash();
+  if (!v || !store || v === store.ui.ver) return;
+  if (ui.busy) { try { history.replaceState(null, '', '#version-' + store.ui.ver); } catch (e) {} return; }
+  store.ui.ver = v; sauver(); rendre(); planifier();
+});
+$('#auto').addEventListener('change', e => { store.ui.auto = e.target.checked; sauver(); planifier(); });
+$('#f-entr').addEventListener('submit', e => {
+  e.preventDefault();
+  const m = cur();
+  if (ui.busy) return;
+  if (!(m.phase === 'appris' || (m.phase === 'jeu' && !m.log.length))) { $('#e-note').textContent = 'Terminez d’abord la partie en cours, ou recommencez-la.'; return; }
+  const adv = $('#e-adv').value === 'hasard' ? 'hasard' : 'expert', nb = borne($('#e-nb').value, 1, 500), avant = m.hist.length;
+  clearTimeout(minuteur);
+  Moteur.entrainer(m, store.S, store.ui.ver, adv, nb);
+  const g = m.hist.slice(avant).filter(p => p.g).length;
+  $('#e-note').textContent = `${nb} parties jouées contre ${adv === 'expert' ? 'un joueur expert' : 'un joueur qui joue au hasard'} : la machine en a gagné ${g}.`;
+  rendre(); sauver(); planifier();
+});
+$('#r-coups').addEventListener('change', () => { if ($('#r-coups').value === '134' && +$('#r-n').value === 8) $('#r-n').value = 10; majNote(); });
+$('#f-reglages').addEventListener('input', majNote);
+$('#f-reglages').addEventListener('submit', e => { e.preventDefault(); appliquer(); });
+const roCourbe = new ResizeObserver(() => dessinerCourbe());
+roCourbe.observe($('#fig'));
+
+function demarrer(data) {
+  store = valide(data) || charger() || neuf();
+  store.ui.ver = verHash() || store.ui.ver || 1;
+  $('#auto').checked = !!store.ui.auto;
+  remplirReglages();
+  rendre(); planifier();
+}
+window.claude?.hot?.snapshot?.(() => store);
+if (window.claude?.hot?.ready) window.claude.hot.ready(demarrer);
+else demarrer(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
