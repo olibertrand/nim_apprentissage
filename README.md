@@ -21,7 +21,7 @@ L'espace enseignant n'a pas d'onglet : on l'ouvre par son lien direct ou par le 
 ## Utilisation
 
 - **Seul, sans blocage** : ouvrir `index.html` dans un navigateur. Il n'y a rien à installer et la page marche
-  hors ligne (seules les polices viennent de Google Fonts ; sans connexion, des polices standard les remplacent).
+  hors ligne : elle ne charge rien depuis l'extérieur, ses polices sont intégrées.
 - **En classe, avec blocage** : lancer le serveur de la classe (voir plus bas). Les élèves ouvrent la page depuis
   ce serveur, et l'enseignant les bloque depuis son espace.
 - **En ligne, avec blocage** : installer le serveur de la classe sur un serveur web, derrière Caddy (voir plus bas).
@@ -236,3 +236,4 @@ surtout contre un adversaire qui connaît la stratégie gagnante.
 - `index.html` : les quatre pages (HTML, CSS et JavaScript dans un seul fichier).
 - `serveur.py` : le serveur de la classe, pour le blocage.
 - `deploy/` : les modèles pour installer le jeu sur un serveur en ligne, derrière Caddy.
+- `polices/` : l'origine et les licences des deux polices intégrées à la page (Lexend et Permanent Marker).
