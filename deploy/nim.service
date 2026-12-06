@@ -1,0 +1,16 @@
+# Service systemd du jeu de Nim : à copier dans /etc/systemd/system/nim.service.
+# Le code enseignant est dans /etc/nim.env (une ligne NIM_CODE=..., fichier lisible par root seulement).
+[Unit]
+Description=Le jeu de Nim (serveur de la classe)
+After=network.target
+
+[Service]
+ExecStart=/usr/bin/python3 /opt/nim/serveur.py --hote 127.0.0.1 --port 8010
+EnvironmentFile=/etc/nim.env
+# Un utilisateur sans droits, créé à chaque démarrage ; le système de fichiers lui est en lecture seule.
+DynamicUser=yes
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

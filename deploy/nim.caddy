@@ -1,0 +1,15 @@
+# Site du jeu de Nim, pour Caddy.
+# Installation : remplacer DOMAINE par le vrai nom, copier dans /etc/caddy/nim.caddy,
+# puis ajouter « import /etc/caddy/nim.caddy » dans /etc/caddy/Caddyfile.
+DOMAINE {
+	encode zstd gzip
+	reverse_proxy 127.0.0.1:8010        # serveur.py n'écoute qu'en local ; Caddy fait le HTTPS
+	request_body {
+		max_size 16KB                   # serveur.py refuse lui-même au-delà de 4 Ko
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+	# Pas de journal des visites : aucune trace des élèves n'est gardée.
+}

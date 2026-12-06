@@ -24,6 +24,8 @@ L'espace enseignant n'a pas d'onglet : on l'ouvre par son lien direct ou par le 
   hors ligne (seules les polices viennent de Google Fonts ; sans connexion, des polices standard les remplacent).
 - **En classe, avec blocage** : lancer le serveur de la classe (voir plus bas). Les élèves ouvrent la page depuis
   ce serveur, et l'enseignant les bloque depuis son espace.
+- **En ligne, avec blocage** : installer le serveur de la classe sur un serveur web, derrière Caddy (voir plus bas).
+  Les élèves ouvrent simplement une adresse comme `https://nim.exemple.org`.
 
 Chaque page enregistre sa progression dans le navigateur (`localStorage`) : on la retrouve en rouvrant la page.
 
@@ -96,7 +98,7 @@ Un clic sur **Tout bloquer** affiche sur les écrans des élèves un grand panne
 - l'enseignant peut aussi bloquer une seule page ; le panneau propose alors des liens vers les pages restées ouvertes ;
 - l'espace enseignant indique combien d'écrans sont ouverts sur chaque page.
 
-Les pages des élèves interrogent le serveur toutes les 2 secondes : le panneau apparaît en 2 secondes au plus
+Les pages des élèves interrogent le serveur toutes les 2 secondes : le panneau apparaît en 2 secondes environ
 (un onglet caché attend un peu plus, et se met à jour dès qu'on y revient).
 
 ### Le serveur de la classe
@@ -116,14 +118,92 @@ Python 3 (version 3.8 ou plus récente) : il n'y a rien d'autre à installer.
    enseignant, 4 chiffres tirés au hasard à chaque lancement.
 5. Ouvrir l'espace enseignant à l'adresse `http://localhost:8000/#enseignant` et taper le code.
 
-Options : `--port 8080` pour un autre port, `--code 2468` pour choisir le code.
+Options : `--port 8080` pour un autre port, `--code 2468` pour choisir le code (on peut aussi le donner dans la
+variable d'environnement `NIM_CODE` : il n'est alors jamais affiché), `--hote 127.0.0.1` pour n'écouter que sur la
+machine elle-même (derrière Caddy).
 
 Les ordinateurs des élèves doivent être sur le même réseau que celui de l'enseignant. Si Windows le demande, autoriser
 Python à communiquer sur le réseau privé. Laisser la fenêtre du serveur ouverte pendant la séance ; Ctrl+C l'arrête.
 Si le serveur s'arrête, les pages gardent leur dernier état et l'indiquent en bas de page.
 
 Le serveur ne donne que `index.html` : ni `serveur.py`, ni le reste du dossier. Il garde l'état en mémoire, sans
-fichier. Après 5 codes faux en une minute, un ordinateur doit attendre avant de réessayer.
+fichier : s'il redémarre, toutes les pages sont débloquées.
+
+Le code n'est tapé qu'une fois : l'espace enseignant reste ensuite reconnu jusqu'au lendemain, même si le serveur
+redémarre (tant que le code ne change pas). Après 5 codes faux en une minute, un ordinateur doit attendre avant de
+réessayer ; cela ne gêne jamais un enseignant déjà reconnu, même s'il partage l'adresse internet des élèves.
+
+### Sur un serveur en ligne, derrière Caddy
+
+Le dossier `deploy/` contient de quoi installer le jeu sur un serveur Ubuntu ou Debian où
+[Caddy](https://caddyserver.com) sert déjà d'autres sites (un fichier par site, importé dans `/etc/caddy/Caddyfile`) :
+
+- `deploy/nim.service` : le service systemd qui lance `serveur.py` sur `127.0.0.1:8010`, sous un utilisateur sans
+  droits créé à chaque démarrage ;
+- `deploy/nim.caddy` : le site pour Caddy (HTTPS automatique, compression, aucun journal des visites des élèves) ;
+- `deploy/mettre_a_jour.sh` : la mise à jour (`git pull`, puis redémarrage du service).
+
+Dans les commandes ci-dessous, remplacer `nim.exemple.org` par le nom choisi et `ADRESSE_DU_DEPOT` par l'adresse de
+ce dépôt Git. Si le port 8010 est déjà pris (`ss -ltn | grep 8010`), en choisir un autre dans `nim.service` et
+dans `nim.caddy`.
+
+1. **DNS** : un enregistrement A (et AAAA s'il y a une adresse IPv6) pour `nim.exemple.org`, vers l'adresse du serveur.
+2. **Les fichiers** :
+
+   ```bash
+   sudo git clone -b main ADRESSE_DU_DEPOT /opt/nim
+   ```
+
+3. **Le code enseignant**, dans un fichier lisible par root seulement (au moins 10 caractères ; ne pas le taper sur
+   la ligne de commande, il resterait dans l'historique) :
+
+   ```bash
+   sudo install -m 600 /dev/null /etc/nim.env
+   ```
+
+   ```bash
+   sudo nano /etc/nim.env
+   ```
+
+   Y écrire une seule ligne : `NIM_CODE=` suivi du code.
+4. **Le service** :
+
+   ```bash
+   sudo cp /opt/nim/deploy/nim.service /etc/systemd/system/nim.service
+   ```
+
+   ```bash
+   sudo systemctl daemon-reload
+   ```
+
+   ```bash
+   sudo systemctl enable --now nim
+   ```
+
+5. **Le site dans Caddy** :
+
+   ```bash
+   sed 's/DOMAINE/nim.exemple.org/' /opt/nim/deploy/nim.caddy | sudo tee /etc/caddy/nim.caddy
+   ```
+
+   Ajouter la ligne `import /etc/caddy/nim.caddy` dans `/etc/caddy/Caddyfile`, à côté des autres `import`, puis :
+
+   ```bash
+   sudo caddy validate --config /etc/caddy/Caddyfile
+   ```
+
+   ```bash
+   sudo systemctl reload caddy
+   ```
+
+6. **Vérifier** : `curl -sI https://nim.exemple.org | head -3` doit répondre `HTTP/2 200`, et
+   `curl -s https://nim.exemple.org/api/etat` doit renvoyer l'état des pages. Puis ouvrir
+   `https://nim.exemple.org/#enseignant`, taper le code et essayer le bouton STOP avec un téléphone.
+
+Mise à jour : `sudo sh /opt/nim/deploy/mettre_a_jour.sh`, en dehors des cours (le redémarrage débloque les pages ;
+l'enseignant reste connecté). Caddy n'a pas besoin d'être touché.
+
+Un seul état pour tout le site : tous ceux qui utilisent la même adresse au même moment partagent le même bouton STOP.
 
 ### Sur claude.ai
 
@@ -155,3 +235,4 @@ surtout contre un adversaire qui connaît la stratégie gagnante.
 
 - `index.html` : les quatre pages (HTML, CSS et JavaScript dans un seul fichier).
 - `serveur.py` : le serveur de la classe, pour le blocage.
+- `deploy/` : les modèles pour installer le jeu sur un serveur en ligne, derrière Caddy.

@@ -498,9 +498,9 @@ code{font-size:.92em;background:var(--panel);border:1px solid var(--line);paddin
     <p class="connexion" id="p-connexion"><i class="voyant"></i><span>Recherche du serveur de la classe…</span></p>
     <form class="code" id="f-code" hidden>
       <label for="p-code">Code enseignant</label>
-      <input id="p-code" type="password" inputmode="numeric" autocomplete="off" maxlength="12">
+      <input id="p-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
       <button class="btn" type="submit">Valider</button>
-      <p class="note" id="p-code-note">Le code s’affiche dans la fenêtre du serveur.</p>
+      <p class="note" id="p-code-note">Le code s’affiche au lancement du serveur, ou c’est celui choisi à son installation.</p>
     </form>
     <h2 id="p-titre">Les 3 pages des élèves sont ouvertes</h2>
     <button class="gros-stop" id="p-stop" type="button" disabled><span class="octo" aria-hidden="true"></span><span class="lib">Tout bloquer</span></button>
@@ -715,7 +715,7 @@ function normaliser(d) {
 }
 const Classe = {
   mode: null, cherche: true, plateforme: typeof window.claude?.use === 'function', perdu: false, erreur: '',
-  etat: normaliser(null), id: Math.random().toString(36).slice(2, 12), code: lire('nim-code', sessionStorage) || '',
+  etat: normaliser(null), id: Math.random().toString(36).slice(2, 12), jeton: lire('nim-jeton', sessionStorage) || '',
   codeOk: false, proprio: false, ref: null, t: 0, gen: 0, file: Promise.resolve()
 };
 const bloque = (v = vue) => v !== 'enseignant' && !!Classe.etat.bloque[v];
@@ -731,10 +731,10 @@ async function sonder() {
     if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) throw new Error('absent');
     const d = await r.json();
     if (!d || typeof d.bloque !== 'object') throw new Error('absent');
-    const premier = Classe.mode !== 'serveur';
+    const premier = Classe.mode !== 'serveur' || Classe.perdu;  // premier contact, ou retour du serveur (relancé ?)
     Classe.mode = 'serveur'; Classe.cherche = false; Classe.perdu = false;
     if (gen === Classe.gen) recevoir(d); else { Pilote.rendre(); majPied(); }
-    if (premier && Classe.code) verifierCode(Classe.code, true);
+    if (premier && Classe.jeton) reprendreSession();
   } catch (e) {
     Classe.cherche = false;
     if (Classe.mode !== 'serveur') {
@@ -745,28 +745,41 @@ async function sonder() {
   }
   Classe.t = setTimeout(sonder, document.hidden ? 10000 : 2000);
 }
-async function poster(corps) {
+// Le code n'est envoyé qu'une fois : le serveur remet alors un jeton, qui sert pour la suite de la séance.
+const garderJeton = j => { Classe.jeton = j; ecrire('nim-jeton', j || null, sessionStorage); };
+async function envoyer(corps) {
+  const options = {method: 'POST', headers: {'Content-Type': 'application/json'}, cache: 'no-store', body: JSON.stringify(corps)};
+  try {
+    const r = await fetch('api/etat', options);
+    if (r.status < 500) return r;
+  } catch (e) {}
+  await new Promise(f => setTimeout(f, 500));  // réseau capricieux : une seconde chance (la demande peut être rejouée sans risque)
+  return fetch('api/etat', options);
+}
+async function poster(corps, code) {
   Classe.gen++;
   try {
-    const r = await fetch('api/etat', {method: 'POST', headers: {'Content-Type': 'application/json'}, cache: 'no-store', body: JSON.stringify({...corps, code: Classe.code})});
-    if (r.status === 403) { Classe.codeOk = false; throw new Error('code'); }
+    const r = await envoyer(code === undefined ? {...corps, jeton: Classe.jeton} : {...corps, code});
+    if (r.status === 403) { Classe.codeOk = false; garderJeton(''); throw new Error('code'); }
     if (r.status === 429) throw new Error('essais');
     if (!r.ok) throw new Error('serveur');
     const d = await r.json();
+    if (typeof d.jeton === 'string' && d.jeton) garderJeton(d.jeton);
     Classe.codeOk = true; Classe.perdu = false;
     recevoir(d);
   } finally { Classe.gen++; }
 }
-async function verifierCode(code, silence) {
-  Classe.code = code;
+async function verifierCode(code) {
   try {
-    await poster({});
-    ecrire('nim-code', code, sessionStorage);
+    await poster({}, code);
     Pilote.note = '';
   } catch (e) {
-    if (e.message === 'code') { Classe.code = ''; ecrire('nim-code', null, sessionStorage); }
-    Pilote.note = silence && e.message === 'code' ? '' : e.message === 'code' ? 'Code incorrect. Le bon code s’affiche dans la fenêtre du serveur.' : e.message === 'essais' ? 'Trop d’essais : patientez une minute.' : 'Le serveur ne répond pas.';
+    Pilote.note = e.message === 'code' ? 'Code incorrect : vérifiez-le et recommencez.' : e.message === 'essais' ? 'Trop d’essais : patientez une minute.' : 'Le serveur ne répond pas.';
   }
+  Pilote.rendre();
+}
+async function reprendreSession() {  // page rechargée : le jeton est-il toujours valable ? (sinon, le code est redemandé)
+  try { await poster({}); } catch (e) {}
   Pilote.rendre();
 }
 // Sur claude.ai : l'état est un document partagé ; seul le propriétaire de la page peut l'écrire
@@ -801,7 +814,7 @@ async function changer(modif) {
     if (Classe.mode === 'serveur') await poster(e); else await ecrireClaude(e);
     Pilote.note = '';
   } catch (err) {
-    Pilote.note = err.message === 'code' ? 'Le serveur a refusé le code : tapez-le à nouveau.' : 'La modification n’a pas pu être enregistrée. Réessayez.';
+    Pilote.note = err.message === 'code' ? 'Le serveur ne vous reconnaît plus (il a peut-être redémarré) : tapez à nouveau votre code.' : 'La modification n’a pas pu être enregistrée. Réessayez.';
   }
   Pilote.rendre();
 }
@@ -1473,7 +1486,7 @@ const Pilote = {
     $('#p-connexion').className = 'connexion ' + cls;
     $('#p-connexion span').textContent = txt;
     $('#f-code').hidden = !(Classe.mode === 'serveur' && !Classe.codeOk && !Classe.perdu);
-    $('#p-code-note').textContent = !Classe.codeOk && Pilote.note ? Pilote.note : 'Le code s’affiche dans la fenêtre du serveur.';
+    $('#p-code-note').textContent = !Classe.codeOk && Pilote.note ? Pilote.note : 'Le code s’affiche au lancement du serveur, ou c’est celui choisi à son installation.';
     $('#p-titre').textContent = nb === 0 ? 'Les 3 pages des élèves sont ouvertes' : nb === 3 ? 'Les 3 pages des élèves sont bloquées' : `${nb} page${nb > 1 ? 's' : ''} sur 3 ${nb > 1 ? 'sont bloquées' : 'est bloquée'}`;
     const g = $('#p-stop');
     g.disabled = !ok; g.classList.toggle('rouvrir', nb === 3);
@@ -1519,7 +1532,7 @@ $('#f-code').addEventListener('submit', e => {
   const c = $('#p-code').value.trim();
   if (!c) return;
   $('#p-code').value = '';
-  verifierCode(c, false);
+  verifierCode(c);
 });
 
 /* ---------- Navigation entre les pages ---------- */

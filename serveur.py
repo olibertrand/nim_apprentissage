@@ -14,9 +14,18 @@ Lancement, dans le dossier qui contient index.html et ce fichier :
 
 La fenêtre affiche l'adresse à donner aux élèves et le code enseignant.
 Laissez-la ouverte pendant la séance ; Ctrl+C arrête le serveur.
+
+Sur un serveur en ligne, derrière Caddy (voir le README) :
+
+    NIM_CODE=un-code-long python3 serveur.py --hote 127.0.0.1
+
+Le serveur n'écoute alors que sur la machine elle-même : seul Caddy l'atteint.
+Le code vient de la variable d'environnement NIM_CODE et n'est jamais affiché.
 """
 
 import argparse
+import hashlib
+import hmac
 import json
 import os
 import secrets
@@ -31,9 +40,11 @@ from urllib.parse import parse_qs, urlsplit
 PAGES = ("machine", "a-deux", "contre-ordinateur")
 MESSAGE = "On arrête de jouer et on écoute."
 PAGE = Path(__file__).resolve().with_name("index.html")
-RECENT = 8        # secondes : un écran qui a donné signe de vie depuis moins longtemps compte comme ouvert
-ESSAIS = 5        # codes faux permis par minute et par ordinateur
-TAILLE_MAX = 4096  # octets permis dans une demande de l'enseignant
+RECENT = 8            # secondes : un écran qui a donné signe de vie depuis moins longtemps compte comme ouvert
+ESSAIS = 5            # codes faux permis par minute et par adresse
+TAILLE_MAX = 4096     # octets permis dans une demande de l'enseignant
+ECRANS_MAX = 2000     # écrans suivis au plus (protège la mémoire si quelqu'un bombarde le serveur)
+LOCALES = ("127.0.0.1", "::1")
 
 
 class Classe:
@@ -45,14 +56,15 @@ class Classe:
         self.bloque = {page: False for page in PAGES}
         self.message = MESSAGE
         self.maj = 0
-        self.ecrans = {}   # identifiant d'onglet -> (page affichée, instant du dernier signe de vie)
-        self.echecs = {}   # adresse d'un ordinateur -> instants de ses codes faux
+        self.ecrans = {}    # identifiant d'onglet -> (page affichée, instant du dernier signe de vie)
+        self.echecs = {}    # adresse -> instants de ses codes faux
 
     def signe_de_vie(self, ident, page):
         if not ident or len(ident) > 40 or not ident.isalnum():
             return
         with self.verrou:
-            self.ecrans[ident] = (page, time.monotonic())
+            if ident in self.ecrans or len(self.ecrans) < ECRANS_MAX:
+                self.ecrans[ident] = (page if page in PAGES else "", time.monotonic())
 
     def etat(self):
         maintenant = time.monotonic()
@@ -73,11 +85,25 @@ class Classe:
             return len(recents) >= ESSAIS
 
     def echec(self, adresse):
+        maintenant = time.monotonic()
         with self.verrou:
-            self.echecs.setdefault(adresse, []).append(time.monotonic())
+            if len(self.echecs) > 1000:
+                self.echecs = {a: l for a, l in self.echecs.items() if l and maintenant - l[-1] < 60}
+            self.echecs.setdefault(adresse, []).append(maintenant)
 
     def code_correct(self, code):
-        return secrets.compare_digest(str(code).encode("utf-8"), self.code.encode("utf-8"))
+        return secrets.compare_digest(code.encode("utf-8"), self.code.encode("utf-8"))
+
+    def jeton(self, jours_avant=0):
+        """Le jeton de session du jour, tiré du code : il survit à un redémarrage du serveur,
+        change chaque jour et ne vaut plus rien si le code change. Rien n'est écrit sur le disque."""
+        jour = time.strftime("%Y-%m-%d", time.gmtime(time.time() - 86400 * jours_avant))
+        return hmac.new(self.code.encode("utf-8"), f"nim-session {jour}".encode("utf-8"), hashlib.sha256).hexdigest()[:32]
+
+    def session_valide(self, jeton):
+        if not isinstance(jeton, str) or not jeton:
+            return False
+        return any(secrets.compare_digest(jeton.encode("utf-8"), self.jeton(j).encode("utf-8")) for j in (0, 1))
 
     def modifier(self, demande):
         with self.verrou:
@@ -101,12 +127,21 @@ class Classe:
 
 class Gestionnaire(BaseHTTPRequestHandler):
     server_version = "NimClasse/1.0"
-    protocol_version = "HTTP/1.1"  # connexions gardées ouvertes : les pages demandent l'état toutes les 2 secondes
-    timeout = 60                   # une connexion restée muette une minute est fermée
+    timeout = 30  # une connexion qui n'envoie pas sa demande en 30 secondes est fermée
     classe = None
 
     def log_message(self, format, *args):
         pass  # pas de journal : la fenêtre reste lisible
+
+    def adresse(self):
+        """L'adresse de l'élève ou de l'enseignant. Derrière Caddy, tout arrive de la machine
+        elle-même : l'adresse d'origine est alors la dernière de l'en-tête X-Forwarded-For."""
+        adresse = self.client_address[0]
+        if adresse in LOCALES:
+            relais = (self.headers.get("X-Forwarded-For") or "").split(",")[-1].strip()
+            if relais:
+                return relais[:64]
+        return adresse
 
     def repondre(self, statut, corps, type_contenu="application/json; charset=utf-8"):
         if not isinstance(corps, bytes):
@@ -137,35 +172,63 @@ class Gestionnaire(BaseHTTPRequestHandler):
 
     do_HEAD = do_GET
 
-    def do_POST(self):
-        if self.headers.get("Transfer-Encoding"):
-            self.close_connection = True
-            return self.repondre(411, {"erreur": "longueur de la demande manquante"})
+    def lire_corps(self):
+        """Le corps de la demande, annoncé par Content-Length ou envoyé en morceaux (Transfer-Encoding: chunked,
+        ce que peut faire un relais comme Caddy). None s'il est trop long ou mal formé."""
+        if "chunked" in (self.headers.get("Transfer-Encoding") or "").lower():
+            morceaux, total = [], 0
+            while True:
+                try:
+                    taille = int(self.rfile.readline(64).split(b";")[0].strip(), 16)
+                except ValueError:
+                    return None
+                if taille == 0:
+                    while self.rfile.readline(1024) not in (b"\r\n", b"\n", b""):
+                        pass  # en-têtes de fin éventuels, jusqu'à la ligne vide
+                    return b"".join(morceaux)
+                total += taille
+                if taille < 0 or total > TAILLE_MAX:
+                    return None
+                morceaux.append(self.rfile.read(taille))
+                self.rfile.readline(8)  # le retour à la ligne qui termine chaque morceau
         try:
             taille = int(self.headers.get("Content-Length") or 0)
         except ValueError:
-            taille = -1
+            return None
         if not 0 <= taille <= TAILLE_MAX:
-            self.close_connection = True
-            return self.repondre(413, {"erreur": "demande trop longue"})
-        corps = self.rfile.read(taille) if taille else b""
+            return None
+        return self.rfile.read(taille) if taille else b""
+
+    def do_POST(self):
+        corps = self.lire_corps()
+        if corps is None:
+            return self.repondre(413, {"erreur": "demande trop longue ou mal formée"})
         if urlsplit(self.path).path != "/api/etat":
             return self.repondre(404, {"erreur": "introuvable"})
-        adresse = self.client_address[0]
-        if self.classe.trop_d_essais(adresse):
-            return self.repondre(429, {"erreur": "trop d'essais : patientez une minute"})
         try:
             demande = json.loads(corps or b"{}")
         except ValueError:
             return self.repondre(400, {"erreur": "demande illisible"})
         if not isinstance(demande, dict):
             return self.repondre(400, {"erreur": "demande illisible"})
-        if not self.classe.code_correct(demande.get("code", "")):
-            self.classe.echec(adresse)
-            return self.repondre(403, {"erreur": "code incorrect"})
+
+        # L'enseignant déjà reconnu envoie son jeton : les codes faux des élèves ne peuvent pas le gêner.
+        jeton = demande.get("jeton")
+        if not self.classe.session_valide(jeton):
+            code = demande.get("code")
+            if not isinstance(code, str):
+                return self.repondre(403, {"erreur": "session terminée : tapez à nouveau le code"})
+            adresse = self.adresse()
+            if self.classe.trop_d_essais(adresse):
+                return self.repondre(429, {"erreur": "trop d'essais : patientez une minute"})
+            if not self.classe.code_correct(code):
+                self.classe.echec(adresse)
+                return self.repondre(403, {"erreur": "code incorrect"})
+        jeton = self.classe.jeton()  # le jeton du jour : celui d'hier est renouvelé au passage
+
         change = self.classe.modifier(demande)
         etat = self.classe.etat()
-        self.repondre(200, etat)
+        self.repondre(200, {**etat, "jeton": jeton})
         if change:
             bloquees = [page for page in PAGES if etat["bloque"][page]]
             journal(time.strftime("%H:%M:%S"), "Pages bloquées :", ", ".join(bloquees) if bloquees else "aucune")
@@ -202,7 +265,8 @@ def quitter(message):
 def main():
     parser = argparse.ArgumentParser(description="Serveur de la classe pour le jeu de Nim.")
     parser.add_argument("--port", type=int, default=8000, help="port à utiliser (8000 par défaut)")
-    parser.add_argument("--code", help="code enseignant (par défaut : 4 chiffres tirés au hasard)")
+    parser.add_argument("--code", help="code enseignant (sinon la variable NIM_CODE, sinon 4 chiffres tirés au hasard)")
+    parser.add_argument("--hote", default="", help="adresse d'écoute : 127.0.0.1 derrière Caddy (par défaut : tout le réseau)")
     args = parser.parse_args()
     for flux in (sys.stdout, sys.stderr):
         try:
@@ -210,22 +274,29 @@ def main():
         except (AttributeError, ValueError):
             pass
 
-    code = (args.code or "").strip() or f"{secrets.randbelow(10000):04d}"
+    if (args.code or "").strip():
+        code, montre = args.code.strip(), True
+    elif os.environ.get("NIM_CODE", "").strip():
+        code, montre = os.environ["NIM_CODE"].strip(), False
+    else:
+        code, montre = f"{secrets.randbelow(10000):04d}", True
     if not PAGE.exists():
         quitter(f"Le fichier index.html doit être dans le même dossier que serveur.py ({PAGE.parent}).")
     Gestionnaire.classe = Classe(code)
     try:
-        serveur = ThreadingHTTPServer(("", args.port), Gestionnaire)
+        serveur = ThreadingHTTPServer((args.hote, args.port), Gestionnaire)
     except OSError as erreur:
         quitter(f"Impossible d'utiliser le port {args.port} ({erreur.strerror}). Essayez par exemple : python3 serveur.py --port 8080")
     serveur.daemon_threads = True
 
-    ip = adresse_locale()
     port = "" if args.port == 80 else f":{args.port}"
     journal("Le serveur de la classe est lancé.\n")
-    journal(f"  Adresse pour les élèves : http://{ip or '<adresse de cet ordinateur>'}{port}")
-    journal(f"  Espace enseignant       : http://localhost{port}/#enseignant")
-    journal(f"  Code enseignant         : {code}\n")
+    if args.hote in ("127.0.0.1", "localhost", "::1"):
+        journal(f"  Adresse locale          : http://127.0.0.1:{args.port} (seule cette machine y accède : reliez-la à Caddy)")
+    else:
+        journal(f"  Adresse pour les élèves : http://{adresse_locale() or '<adresse de cet ordinateur>'}{port}")
+        journal(f"  Espace enseignant       : http://localhost{port}/#enseignant")
+    journal(f"  Code enseignant         : {code if montre else 'celui de la variable NIM_CODE'}\n")
     journal("Laissez cette fenêtre ouverte pendant la séance. Pour arrêter le serveur : Ctrl+C.")
     try:
         serveur.serve_forever()
