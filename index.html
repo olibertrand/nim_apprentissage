@@ -258,17 +258,17 @@ code{font-size:.92em;background:var(--panel);border:1px solid var(--line);paddin
 </head>
 <body>
 <header class="band entete"><div class="in">
-  <a class="marque" href="#machine">Le jeu de Nim</a>
+  <a class="marque" href="#contre-ordinateur">Le jeu de Nim</a>
   <nav class="onglets" aria-label="Pages de l’activité">
-    <a href="#machine" data-vue="machine" aria-current="page"><b>La machine qui apprend</b><span>punition et récompense</span></a>
+    <a href="#machine" data-vue="machine"><b>La machine qui apprend</b><span>punition et récompense</span></a>
     <a href="#a-deux" data-vue="a-deux"><b>À deux</b><span>deux élèves face à face</span></a>
-    <a href="#contre-ordinateur" data-vue="contre-ordinateur"><b>Contre l’ordinateur</b><span>sans partenaire</span></a>
+    <a href="#contre-ordinateur" data-vue="contre-ordinateur" aria-current="page"><b>Contre l’ordinateur</b><span>sans partenaire</span></a>
   </nav>
 </div></header>
 
 <main>
 <!-- ================= Page 1 : la machine qui apprend ================= -->
-<section class="vue" id="vue-machine" data-vue="machine" aria-labelledby="h-machine">
+<section class="vue" id="vue-machine" data-vue="machine" aria-labelledby="h-machine" hidden>
 <div class="band titre-vue"><div class="in">
   <h1 id="h-machine">La machine qui apprend le jeu de Nim</h1>
   <p>Des verres, des billes et des allumettes&nbsp;: jouez contre la machine, punissez-la quand elle perd, récompensez-la quand elle gagne, et regardez-la apprendre.</p>
@@ -419,7 +419,7 @@ code{font-size:.92em;background:var(--panel);border:1px solid var(--line);paddin
 </section>
 
 <!-- ================= Page 3 : contre l'ordinateur ================= -->
-<section class="vue duel" id="vue-contre-ordinateur" data-vue="contre-ordinateur" aria-labelledby="h-contre-ordinateur" hidden>
+<section class="vue duel" id="vue-contre-ordinateur" data-vue="contre-ordinateur" aria-labelledby="h-contre-ordinateur">
 <div class="band titre-vue"><div class="in">
   <h1 id="h-contre-ordinateur">Jouer contre l’ordinateur</h1>
   <p>Pas de partenaire&nbsp;? L’ordinateur remplace le deuxième élève. Il joue comme un élève&nbsp;: il ne laisse pas passer une victoire facile, mais il lui arrive de se tromper.</p>
@@ -706,8 +706,9 @@ window.NimMoteur = Moteur;
 /* ---------- Les pages ---------- */
 const VUES = {machine: 'La machine qui apprend', 'a-deux': 'À deux', 'contre-ordinateur': 'Contre l’ordinateur', enseignant: 'Espace enseignant'};
 const PAGES = {machine: 'La machine qui apprend', 'a-deux': 'À deux', 'contre-ordinateur': 'Contre l’ordinateur'};
-let vue = 'machine';
-const vueDuHash = () => { const h = location.hash.slice(1); return VUES[h] ? h : 'machine'; };
+const ACCUEIL = 'contre-ordinateur';  // la page ouverte par l'adresse seule, sans #
+let vue = ACCUEIL;
+const vueDuHash = () => { const h = location.hash.slice(1); return VUES[h] ? h : ACCUEIL; };
 
 /* ---------- Le blocage décidé par l'enseignant ---------- */
 const MSG = 'On arrête de jouer et on écoute.';

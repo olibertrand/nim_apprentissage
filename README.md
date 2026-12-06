@@ -13,10 +13,12 @@ Tout tient dans `index.html`. On passe d'une page à l'autre par les onglets en 
 |---|---|---|
 | La machine qui apprend | `index.html#machine` | La machine de gobelets et de billes, avec punition et récompense. |
 | À deux | `index.html#a-deux` | Deux élèves face à face sur le même écran. |
-| Contre l'ordinateur | `index.html#contre-ordinateur` | Un élève seul contre un ordinateur qui joue comme un élève. |
+| Contre l'ordinateur | `index.html#contre-ordinateur` | Un élève seul contre un ordinateur qui joue comme un élève. C'est la page d'accueil. |
 | Espace enseignant | `index.html#enseignant` | Bloquer les trois autres pages pour toute la classe. |
 
-L'espace enseignant n'a pas d'onglet : on l'ouvre par son lien direct ou par le lien en bas de page.
+L'adresse seule, sans `#` (par exemple `https://nim.exemple.org`), ouvre la page « Contre l'ordinateur », tout comme
+un clic sur le nom du site. L'espace enseignant n'a pas d'onglet : on l'ouvre par son lien direct ou par le lien en
+bas de page.
 
 ## Utilisation
 
