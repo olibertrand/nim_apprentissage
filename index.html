@@ -778,7 +778,12 @@ async function brancherClaude() {
   Classe.mode = 'claude';
   try { Classe.proprio = (await user?.isOwner()) ?? false; } catch (e) { Classe.proprio = false; }
   try { Classe.ref = db.doc('classe/etat'); } catch (e) { Classe.mode = null; Pilote.rendre(); return; }
-  Classe.ref.onSnapshot(s => { Classe.erreur = ''; recevoir(s.exists ? s.data() : null); }, err => { Classe.erreur = err?.code || 'unavailable'; Pilote.rendre(); majPied(); });
+  // Sans réponse de claude.ai au bout de 10 secondes, on le dit ; une réponse tardive rétablit tout.
+  const delai = setTimeout(() => { Classe.erreur = 'delai'; Pilote.rendre(); majPied(); }, 10000);
+  const panne = err => { clearTimeout(delai); Classe.erreur = err?.code || 'unavailable'; Pilote.rendre(); majPied(); };
+  try {
+    Classe.ref.onSnapshot(s => { clearTimeout(delai); Classe.erreur = ''; recevoir(s.exists ? s.data() : null); }, panne);
+  } catch (e) { panne(e); }
   Pilote.rendre(); majPied();
 }
 function ecrireClaude(e) {
