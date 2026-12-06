@@ -35,9 +35,9 @@ h1{font-size:clamp(28px,3.8vw,44px);line-height:1.05;letter-spacing:-.02em;margi
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .table{background-color:var(--bois);background-image:repeating-linear-gradient(0deg,transparent 0 11px,var(--grain) 11px 12px),linear-gradient(rgb(255 255 255/.14),rgb(0 0 0/.06));border-block:1px solid color-mix(in srgb,var(--bois),#000 18%)}
 .barre{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-bottom:clamp(12px,2vw,22px)}
-.reste{margin:0;font-size:18px}
+.reste{margin:12px 0 0;font-size:18px;text-align:center}
 .reste b{font-size:30px;font-variant-numeric:tabular-nums}
-.reserve{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);font-size:14px}
+.reserve{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-left:auto;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);font-size:14px}
 .reserve b{font-size:16px}
 .tas{display:flex;gap:2px}
 .plateau{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:clamp(4px,1.3vw,20px);max-width:calc(var(--n,8)*130px);margin:0 auto}
@@ -48,19 +48,34 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .verre .corps{clip-path:polygon(2% 0,98% 0,86% 100%,14% 100%)}
 .verre .corps::before{content:"";position:absolute;inset:0 0 auto;height:6%;background:var(--verre-o);opacity:.6}
 .num{position:absolute;inset:6% 0 auto;text-align:center;font:400 clamp(15px,2.6vw,30px)/1 "Permanent Marker",cursive;color:#2a2521}
-.billes{position:absolute;left:17%;right:17%;top:25%;bottom:4%;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center}
+.billes{position:absolute;left:17%;right:17%;top:25%;bottom:4%;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center;container-type:inline-size}
 .billes .b{width:calc(100%/var(--p,2))}
-.b{display:block;aspect-ratio:1}
+.billes .b::after{font-size:calc(100cqw/var(--p,2)*.46)}
+@container (max-width:48px){.p2>.b::after{display:none}}
+@container (max-width:72px){.p3>.b::after{display:none}}
+@container (max-width:96px){.p4>.b::after{display:none}}
+@container (max-width:120px){.p5>.b::after{display:none}}
+@container (max-width:144px){.p6>.b::after{display:none}}
+@container (max-width:168px){.p7>.b::after{display:none}}
+@container (max-width:192px){.p8>.b::after{display:none}}
+.b{position:relative;display:block;aspect-ratio:1}
+.b::after{content:attr(data-k);position:absolute;inset:0;display:grid;place-items:center;font-weight:700;line-height:1;color:var(--t)}
 .b::before{content:"";display:block;height:100%;border-radius:50%;transform:scale(.88)}
-.b::before,.dot,.vol{background:radial-gradient(circle at 34% 30%,rgb(255 255 255/.92) 0 8%,rgb(255 255 255/0) 26%),radial-gradient(circle,var(--c) 50%,color-mix(in srgb,var(--c),#000 40%) 100%)}
-.c0{--c:var(--jaune)}.c1{--c:var(--rouge)}.c2{--c:var(--bleu)}
+.b::before,.dot,.vol,.bi{background:radial-gradient(circle at 34% 30%,rgb(255 255 255/.92) 0 8%,rgb(255 255 255/0) 26%),radial-gradient(circle,var(--c) 50%,color-mix(in srgb,var(--c),#000 40%) 100%)}
+.c0{--c:var(--jaune);--t:#4d3300}.c1{--c:var(--rouge);--t:#fff}.c2{--c:var(--bleu);--t:#fff}
+.cles{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;font-size:15px;font-weight:500}
+.cle{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.bi{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;font:700 14px/1 Lexend,system-ui,sans-serif;color:var(--t);vertical-align:middle}
+.bi.petit{width:20px;height:20px;font-size:12px}
 .bar{display:flex;width:74%;height:7px;margin:8px 0 3px;border-radius:4px;overflow:hidden;background:rgb(0 0 0/.12)}
 .bar i{display:block}
 .bar i.c0{background:var(--jaune)}.bar i.c1{background:var(--rouge)}.bar i.c2{background:var(--bleu)}
 .cpt{display:flex;flex-direction:column;align-items:center;min-height:calc(var(--k,2)*1.35em);font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
 .cpt span{display:flex;align-items:center;gap:4px;white-space:nowrap}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
-.godet{position:relative;width:66%;aspect-ratio:5/3;margin-top:8px;border-radius:4px}
+.godet{position:relative;width:66%;aspect-ratio:5/3;margin-top:8px;border-radius:4px;container-type:inline-size}
+.godet .b::after{font-size:21cqw}
+@container (max-width:52px){.godet>.b::after{display:none}}
 .godet .corps{clip-path:polygon(0 0,100% 0,84% 100%,16% 100%)}
 .godet .b{position:absolute;left:27%;width:46%;bottom:6%}
 .godet.ok{outline:2px solid var(--acc);outline-offset:3px}
@@ -76,7 +91,7 @@ button.allu{cursor:pointer}
 button.allu:focus-visible{outline:3px solid var(--acc);outline-offset:0}
 .verre.pulse .corps{animation:pulse .8s ease-out}
 @keyframes pulse{30%{transform:scale(1.07)}}
-.vol{position:fixed;z-index:40;border-radius:50%;pointer-events:none}
+.vol{position:fixed;z-index:40;display:grid;place-items:center;border-radius:50%;pointer-events:none;font-weight:700;line-height:1;color:var(--t)}
 .jeu{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);gap:clamp(18px,2.6vw,36px);align-items:start}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.4vw,52px);align-items:start}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,28px)}
@@ -85,6 +100,9 @@ button.allu:focus-visible{outline:3px solid var(--acc);outline-offset:0}
 .etat p{margin:0 0 8px;max-width:62ch}
 .etat ul{margin:4px 0 10px;padding-left:0;list-style:none}
 .etat li{display:flex;align-items:center;gap:8px;margin:3px 0}
+.etat .options{display:grid;gap:8px;margin:8px 0 4px}
+.options li,.fait{display:flex;align-items:center;gap:10px}
+.proba{color:var(--mute);white-space:nowrap}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
 .btn{font:inherit;font-weight:500;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--acc);background:var(--acc);color:var(--acc-ink);cursor:pointer}
 .btn:hover{filter:brightness(1.08)}
@@ -156,10 +174,11 @@ th{font-weight:500;color:var(--mute);font-size:14px}
 <section class="band table" aria-label="La machine"><div class="in jeu">
   <div class="machine">
     <div class="barre">
-      <p class="reste" id="reste">Il reste <b>8</b> allumettes</p>
+      <p class="cles" id="cles"><span class="cle"><span class="bi c0">1</span>bille jaune&nbsp;: prendre 1 allumette</span><span class="cle"><span class="bi c1">2</span>bille rouge&nbsp;: prendre 2 allumettes</span></p>
       <div class="reserve" id="reserve"><span>Réserve</span></div>
     </div>
     <div class="plateau" id="plateau"></div>
+    <p class="reste" id="reste">Il reste <b>8</b> allumettes</p>
   </div>
   <section class="panel" id="op" aria-labelledby="etat-titre">
     <div class="etat" aria-live="polite">
@@ -356,14 +375,13 @@ const verHash = () => (location.hash === '#version-2' ? 2 : location.hash === '#
 /* ---------- Textes ---------- */
 const nomBilles = (c, i) => pl(c, 'bille ' + COUL[i].nom, 'billes ' + COUL[i].pl);
 const compo = (v, n, C) => { const ok = indices(C, n); return liste(ok.filter(i => v[i]).map(i => nomBilles(v[i], i)).concat(ok.filter(i => !v[i]).map(i => 'aucune bille ' + COUL[i].nom))); };
-function chances(v, n, C) {
-  const tot = somme(v), ok = indices(C, n).filter(i => v[i] > 0);
-  if (!tot) return 'Ce verre est vide&nbsp;: on le remplit à nouveau avant de tirer.';
-  if (ok.length === 1) {
-    const i = ok[0];
-    return `${v[i] === 1 ? 'Il ne reste qu’une bille ' + COUL[i].nom : 'Il n’y a que des billes ' + COUL[i].pl}&nbsp;: la machine prendra forcément ${pl(C[i], 'allumette')}.`;
-  }
-  return 'Elle a ' + liste(ok.map(i => `${v[i]} chance${v[i] > 1 ? 's' : ''} sur ${tot} de prendre ${pl(C[i], 'allumette')}`)) + '.';
+const bi = (i, C, cls = '') => `<span class="bi c${i}${cls}" aria-hidden="true">${C[i]}</span>`;
+// Ce que donne chaque couleur de bille, avec ses chances d'être tirée
+function options(v, n, C) {
+  const tot = somme(v), ok = indices(C, n);
+  if (!tot) return '<p>Ce verre est vide&nbsp;: on le remplit à nouveau avant de tirer.</p>';
+  if (ok.length === 1) return `<p class="fait">${bi(ok[0], C)}<span>Ce verre ne contient que des billes ${COUL[ok[0]].pl}&nbsp;: la machine prendra forcément ${pl(C[ok[0]], 'allumette')}.</span></p>`;
+  return '<ul class="options">' + ok.map(i => `<li>${bi(i, C)}<span>Bille ${COUL[i].nom}&nbsp;: la machine prend ${pl(C[i], 'allumette')} <span class="proba">(${v[i] ? `${v[i]} chance${v[i] > 1 ? 's' : ''} sur ${tot}` : `plus aucune bille ${COUL[i].nom}`})</span></span></li>`).join('') + '</ul>';
 }
 function bilanHTML(b, S, C) {
   if (!b) return '<p>Lancez une nouvelle partie.</p>';
@@ -374,7 +392,7 @@ function bilanHTML(b, S, C) {
   const lignes = b.changes.filter(c => c.avant[c.i] !== c.apres[c.i]).map(c => {
     const t0 = somme(c.avant), t1 = somme(c.apres), a = c.avant[c.i], z = c.apres[c.i];
     const choix = indices(C, c.n).length > 1 && t0 && t1;
-    return `<li><i class="dot c${c.i}"></i><span>Verre ${c.n}&nbsp;: ${a} → ${pl(z, COUL[c.i].nom, COUL[c.i].pl)}${choix ? ` (prendre ${C[c.i]}&nbsp;: ${pct(a / t0)} → ${pct(z / t1)})` : ''}</span></li>`;
+    return `<li>${bi(c.i, C, ' petit')}<span>Verre ${c.n}&nbsp;: ${a} → ${pl(z, COUL[c.i].nom, COUL[c.i].pl)}${choix ? ` (prendre ${C[c.i]}&nbsp;: ${pct(a / t0)} → ${pct(z / t1)})` : ''}</span></li>`;
   });
   if (lignes.length) h += `<ul>${lignes.join('')}</ul>`;
   if (b.vides.length) h += `<p>${b.vides.length > 1 ? `Les verres ${liste(b.vides.map(String))} s’étaient vidés` : `Le verre ${b.vides[0]} s’était vidé`}&nbsp;: on y a remis ${S.init} ${S.init > 1 ? 'billes' : 'bille'} de chaque couleur.</p>`;
@@ -384,12 +402,12 @@ function bilanHTML(b, S, C) {
 /* ---------- Dessin de la machine ---------- */
 const parLigne = t => { for (let p = 2; p <= 8; p++) if (Math.ceil(t / p) <= Math.floor(1.3 * p)) return p; return 8; };
 const capacite = p => p * Math.floor(1.3 * p);
-function billes(v, n) {
+function billes(v, n, C) {
   const seq = [];
   v.forEach((c, i) => { for (let j = 0; j < c; j++) seq.push(i); });
   let s = (n * 7919 + seq.length * 104729 + v[0] * 31) % 2147483647 || 1;
   for (let j = seq.length - 1; j > 0; j--) { s = s * 16807 % 2147483647; const r = s % (j + 1); [seq[j], seq[r]] = [seq[r], seq[j]]; }
-  return seq.slice(0, capacite(parLigne(seq.length))).map(i => `<span class="b c${i}"></span>`).join('');
+  return seq.slice(0, capacite(parLigne(seq.length))).map(i => `<span class="b c${i}" data-k="${C[i]}"></span>`).join('');
 }
 function rendrePlateau(m, S, C) {
   const vis = ui.montrer ?? m.reste;
@@ -403,10 +421,10 @@ function rendrePlateau(m, S, C) {
     const marque = g >= 0 && m.phase === 'fin' ? (m.gagnant === 'machine' ? ' ok' : ' ko') : '';
     const cls = 'allu' + (n > vis ? ' prise' : '') + (ui.parties && n >= ui.parties[0] && n <= ui.parties[1] ? ' part' : '');
     h += `<div class="col${n === actif ? ' actif' : ''}">` +
-      `<div class="verre${ui.pulse.includes(n) ? ' pulse' : ''}" id="verre-${n}" role="img" aria-label="Verre ${n} : ${compo(v, n, C)}"><span class="corps"><span class="billes" style="--p:${parLigne(somme(v))}">${billes(v, n)}</span></span><span class="num">${n}</span></div>` +
+      `<div class="verre${ui.pulse.includes(n) ? ' pulse' : ''}" id="verre-${n}" role="img" aria-label="Verre ${n} : ${compo(v, n, C)}"><span class="corps"><span class="billes p${parLigne(somme(v))}" style="--p:${parLigne(somme(v))}">${billes(v, n, C)}</span></span><span class="num">${n}</span></div>` +
       `<div class="bar" aria-hidden="true">${ok.map(i => (v[i] ? `<i class="c${i}" style="flex:${v[i]}"></i>` : '')).join('')}</div>` +
-      `<div class="cpt" aria-hidden="true">${ok.map(i => `<span><i class="dot c${i}"></i>${v[i]}</span>`).join('')}</div>` +
-      `<div class="godet${marque}" id="godet-${n}"><span class="corps"></span>${montrerG ? `<span class="b c${g}"></span>` : ''}</div>` +
+      `<div class="cpt" aria-hidden="true">${ok.map(i => `<span><i class="dot c${i}"></i>×${v[i]}</span>`).join('')}</div>` +
+      `<div class="godet${marque}" id="godet-${n}"><span class="corps"></span>${montrerG ? `<span class="b c${g}" data-k="${C[g]}"></span>` : ''}</div>` +
       (prenable ? `<button class="${cls}" type="button" data-k="${k}" data-n="${n}" aria-label="Prendre ${pl(k, 'allumette')}"></button>` : `<div class="${cls}" aria-hidden="true"></div>`) +
       '</div>';
   }
@@ -429,11 +447,13 @@ function rendreOperateur(m, S, C, ver) {
   let titre, texte, actions;
   if (m.phase === 'jeu' && m.tour === 'machine') {
     titre = 'À la machine de jouer';
-    texte = `<p>Il reste ${pl(n, 'allumette')}. On tire une bille au hasard dans le verre ${n}, qui contient ${compo(m.verres[n], n, C)}.</p><p>${chances(m.verres[n], n, C)}</p>`;
+    texte = `<p>Il reste ${pl(n, 'allumette')}. On tire une bille au hasard dans le verre ${n}&nbsp;:</p>${options(m.verres[n], n, C)}`;
     actions = `<button class="btn" id="b-tirer" type="button"${off}>Tirer une bille du verre ${n}</button>`;
   } else if (m.phase === 'jeu') {
     titre = 'À vous de jouer';
-    texte = `<p>Il reste ${pl(n, 'allumette')}. Combien en prenez-vous&nbsp;? Vous pouvez aussi cliquer directement sur les allumettes.</p>`;
+    const der = m.log[m.log.length - 1];
+    texte = (der && der.qui === 'machine' ? `<p class="fait">${bi(der.i, C)}<span>La machine a tiré une bille ${COUL[der.i].nom} dans le verre ${der.n}&nbsp;: elle a pris ${pl(der.k, 'allumette')}.</span></p>` : '') +
+      `<p>Il reste ${pl(n, 'allumette')}. Combien en prenez-vous&nbsp;? Vous pouvez aussi cliquer directement sur les allumettes.</p>`;
     actions = C.map(k => `<button class="btn" type="button" data-prendre="${k}"${k > n || ui.busy ? ' disabled' : ''}>Prendre ${pl(k, 'allumette')}</button>`).join('');
   } else if (m.phase === 'fin') {
     const nb = m.godets.filter(i => i >= 0).length;
@@ -466,7 +486,7 @@ function rendreOperateur(m, S, C, ver) {
   }
   $('#liens').innerHTML = liens;
   $('#log').innerHTML = m.log.length ? '<ol class="log">' + m.log.map(e => (e.qui === 'machine'
-    ? `<li><b>Machine</b>&nbsp;: ${e.vide ? 'verre vide rempli à nouveau, puis ' : ''}bille ${COUL[e.i].nom} tirée du verre ${e.n}, elle prend ${pl(e.k, 'allumette')}. Reste ${e.reste}.</li>`
+    ? `<li><b>Machine</b>&nbsp;: ${e.vide ? 'verre vide rempli à nouveau, puis ' : ''}${bi(e.i, C, ' petit')} bille ${COUL[e.i].nom} tirée du verre ${e.n}, elle prend ${pl(e.k, 'allumette')}. Reste ${e.reste}.</li>`
     : `<li><b>Vous</b>&nbsp;: vous prenez ${pl(e.k, 'allumette')}. Reste ${e.reste}.</li>`)).join('') + '</ol>'
     : '<p class="vide">Aucun coup joué pour l’instant.</p>';
 }
@@ -506,7 +526,8 @@ function rendreRegles(S, C) {
   $$('[data-t=coups]').forEach(e => { e.textContent = liste(C.map(String), 'ou'); });
   $$('[data-t=init]').forEach(e => { e.textContent = S.init; });
   $$('[data-t=debut]').forEach(e => { e.textContent = S.debut === 'humain' ? 'Vous commencez.' : 'La machine commence.'; });
-  $$('[data-t=couleurs]').forEach(e => { e.textContent = C.map((k, i) => `${cap(COUL[i].nom)} : elle prend ${pl(k, 'allumette')}.`).join(' '); });
+  $$('[data-t=couleurs]').forEach(e => { e.innerHTML = C.map((k, i) => `${bi(i, C, ' petit')} ${cap(COUL[i].nom)}&nbsp;: elle prend ${pl(k, 'allumette')}.`).join(' '); });
+  $('#cles').innerHTML = C.map((k, i) => `<span class="cle">${bi(i, C)}bille ${COUL[i].nom}&nbsp;: prendre ${pl(k, 'allumette')}</span>`).join('');
   const sauf = [];
   for (let n = 1; n <= S.N; n++) { const ok = indices(C, n); if (ok.length < C.length) sauf.push(`le verre ${n} (${liste(ok.map(i => COUL[i].pl))} seulement)`); }
   $$('[data-t=sauf]').forEach(e => { e.textContent = sauf.length ? ', sauf ' + liste(sauf) : ''; });
@@ -552,6 +573,7 @@ function vol(a, b, i, retard = 0, t = 18) {
   const el = document.createElement('span');
   el.className = 'vol c' + i;
   el.style.cssText = `left:${a.x - t / 2}px;top:${a.y - t / 2}px;width:${t}px;height:${t}px`;
+  if (t >= 22) { el.textContent = Moteur.coups(store.S)[i]; el.style.fontSize = Math.round(t * 0.46) + 'px'; }
   document.body.append(el);
   const dx = b.x - a.x, dy = b.y - a.y, haut = Math.max(36, Math.abs(dx) * 0.25), images = [];
   for (let s = 0; s <= 12; s++) {

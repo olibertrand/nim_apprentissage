@@ -33,6 +33,9 @@ les verres 2 à 8.
 
 - Les deux versions sont deux machines indépendantes. On peut les comparer et y accéder par un lien direct
   (`index.html#version-1`, `index.html#version-2`).
+- Le code couleur est rappelé partout : légende en haut de la machine, chiffre écrit sur les billes quand elles
+  sont assez grandes, effet et chances de chaque couleur au moment du tirage, puis « La machine a tiré une bille
+  jaune… elle a pris 1 allumette » après son coup.
 - On joue avec les boutons, en cliquant sur les allumettes, ou avec les touches 1 et 2 du clavier.
   On peut aussi annuler son dernier coup ou recommencer la partie.
 - Un tirage automatique est possible : la machine pioche toute seule.
