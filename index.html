@@ -3,41 +3,45 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Nim, gobelets et billes</title>
+<title>Le jeu de Nim</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;500;700&family=Permanent+Marker&display=swap">
 <style>
 /* VOICE everyday classroom tool: friendly, exact, readable on a projector
-   IDEA the workshop machine itself, laid out on a classroom table
-   PICTURE numbered plastic cups holding glossy marbles, a little cup and a match in front of each
-   COLOUR birch-wood table band, white cups, marble yellow and red, cobalt for every action
-   TYPE Lexend for text, Permanent Marker for the numbers written on the cups
-   LAYOUT title and version tabs, machine full width, operator and results side by side; stacked under 860px */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#15120f);--ink:light-dark(#201a14,#f3ece2);--mute:light-dark(#625a50,#bdb2a5);--panel:light-dark(#f6f2ec,#211b16);--line:light-dark(#e3d9cb,#3c322a);--perdu:light-dark(#cdbfac,#5d5046);--bois:light-dark(#e9cc9b,#4a3524);--grain:light-dark(rgb(140 90 30/.09),rgb(0 0 0/.2));--acc:light-dark(#2346d8,#a2b2ff);--acc-ink:light-dark(#fff,#111735);--alerte:light-dark(#c42a21,#ff9084);--alerte-ink:light-dark(#fff,#2b0805);--verre:light-dark(#fffefb,#e7e2d9);--verre-o:light-dark(#d5cdc0,#a9a093);--jaune:#f7c61c;--rouge:#e3392e;--bleu:#2f8fe8}
+   IDEA the workshop table itself: cups, marbles and matches, and the teacher's stop sign
+   PICTURE numbered cups full of marbles; a big row of matches between two players; a red STOP octagon
+   COLOUR birch-wood table band, white cups, yellow and red marbles, cobalt and orange for the two players, signal red for stop
+   TYPE Lexend for text, Permanent Marker for the numbers on the cups and the site name
+   LAYOUT one header with the three pages; each page: title, wood table with the game beside its panel, then results and rules */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15120f);--ink:light-dark(#201a14,#f3ece2);--mute:light-dark(#625a50,#bdb2a5);--panel:light-dark(#f6f2ec,#211b16);--line:light-dark(#e3d9cb,#3c322a);--perdu:light-dark(#cdbfac,#5d5046);--bois:light-dark(#e9cc9b,#4a3524);--grain:light-dark(rgb(140 90 30/.09),rgb(0 0 0/.2));--acc:light-dark(#2346d8,#a2b2ff);--acc-ink:light-dark(#fff,#111735);--alerte:light-dark(#c42a21,#ff9084);--alerte-ink:light-dark(#fff,#2b0805);--verre:light-dark(#fffefb,#e7e2d9);--verre-o:light-dark(#d5cdc0,#a9a093);--jaune:#f7c61c;--rouge:#e3392e;--bleu:#2f8fe8;--j0:light-dark(#2346d8,#a2b2ff);--j0-ink:light-dark(#fff,#111735);--j1:light-dark(#b4500b,#ffb07a);--j1-ink:light-dark(#fff,#2d1300);--stop:#d7261e;--octo:polygon(29.3% 0,70.7% 0,100% 29.3%,100% 70.7%,70.7% 100%,29.3% 100%,0 70.7%,0 29.3%)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Lexend,system-ui,sans-serif;overflow-x:clip}
 button{touch-action:manipulation}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .band{padding:clamp(20px,3vw,40px) max(5vw,16px)}
 .in{max-width:1240px;margin:0 auto}
-.tete{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px 40px}
 h1{font-size:clamp(28px,3.8vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
-.titre{flex:1 1 440px}
-.titre p{margin:0;color:var(--mute);max-width:60ch}
-.onglets{display:flex;gap:8px;flex:0 1 420px}
-.onglets a{flex:1 1 0;display:flex;flex-direction:column;justify-content:center;min-height:56px;padding:8px 16px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;line-height:1.3}
-.onglets a span{font-size:14px;color:var(--mute)}
-.onglets a:hover{border-color:var(--acc)}
-.onglets a[aria-selected=true]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
-.onglets a[aria-selected=true] span{color:inherit}
 a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.entete{padding-block:12px;border-bottom:1px solid var(--line)}
+.entete .in{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 32px}
+.marque{padding-block:4px;font:400 clamp(24px,2.6vw,30px)/1.1 "Permanent Marker",cursive;color:var(--ink);text-decoration:none}
+.onglets{display:flex;gap:8px}
+.onglets a{display:flex;flex-direction:column;justify-content:center;min-height:52px;padding:6px 16px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;line-height:1.25}
+.onglets a span{font-size:13px;color:var(--mute)}
+.onglets a:hover{border-color:var(--acc)}
+.onglets a[aria-current=page]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink)}
+.onglets a[aria-current=page] span{color:inherit}
+.titre-vue{padding-bottom:clamp(16px,2.2vw,26px)}
+.titre-vue p{margin:0;color:var(--mute);max-width:72ch}
 .table{background-color:var(--bois);background-image:repeating-linear-gradient(0deg,transparent 0 11px,var(--grain) 11px 12px),linear-gradient(rgb(255 255 255/.14),rgb(0 0 0/.06));border-block:1px solid color-mix(in srgb,var(--bois),#000 18%)}
 .barre{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 20px;margin-bottom:clamp(12px,2vw,22px)}
-.reste{margin:0;font-size:18px}
+.reste{margin:12px 0 0;font-size:18px;text-align:center}
 .reste b{font-size:30px;font-variant-numeric:tabular-nums}
-.reserve{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);font-size:14px}
+.reserve{display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;margin-left:auto;padding:6px 14px;border-radius:999px;background:color-mix(in srgb,var(--bg) 55%,transparent);font-size:14px}
 .reserve b{font-size:16px}
 .tas{display:flex;gap:2px}
 .plateau{display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));gap:clamp(4px,1.3vw,20px);max-width:calc(var(--n,8)*130px);margin:0 auto}
@@ -48,19 +52,34 @@ a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,su
 .verre .corps{clip-path:polygon(2% 0,98% 0,86% 100%,14% 100%)}
 .verre .corps::before{content:"";position:absolute;inset:0 0 auto;height:6%;background:var(--verre-o);opacity:.6}
 .num{position:absolute;inset:6% 0 auto;text-align:center;font:400 clamp(15px,2.6vw,30px)/1 "Permanent Marker",cursive;color:#2a2521}
-.billes{position:absolute;left:17%;right:17%;top:25%;bottom:4%;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center}
+.billes{position:absolute;left:17%;right:17%;top:25%;bottom:4%;display:flex;flex-wrap:wrap-reverse;align-content:flex-start;justify-content:center;container-type:inline-size}
 .billes .b{width:calc(100%/var(--p,2))}
-.b{display:block;aspect-ratio:1}
+.billes .b::after{font-size:calc(100cqw/var(--p,2)*.46)}
+@container (max-width:48px){.p2>.b::after{display:none}}
+@container (max-width:72px){.p3>.b::after{display:none}}
+@container (max-width:96px){.p4>.b::after{display:none}}
+@container (max-width:120px){.p5>.b::after{display:none}}
+@container (max-width:144px){.p6>.b::after{display:none}}
+@container (max-width:168px){.p7>.b::after{display:none}}
+@container (max-width:192px){.p8>.b::after{display:none}}
+.b{position:relative;display:block;aspect-ratio:1}
+.b::after{content:attr(data-k);position:absolute;inset:0;display:grid;place-items:center;font-weight:700;line-height:1;color:var(--t)}
 .b::before{content:"";display:block;height:100%;border-radius:50%;transform:scale(.88)}
-.b::before,.dot,.vol{background:radial-gradient(circle at 34% 30%,rgb(255 255 255/.92) 0 8%,rgb(255 255 255/0) 26%),radial-gradient(circle,var(--c) 50%,color-mix(in srgb,var(--c),#000 40%) 100%)}
-.c0{--c:var(--jaune)}.c1{--c:var(--rouge)}.c2{--c:var(--bleu)}
+.b::before,.dot,.vol,.bi{background:radial-gradient(circle at 34% 30%,rgb(255 255 255/.92) 0 8%,rgb(255 255 255/0) 26%),radial-gradient(circle,var(--c) 50%,color-mix(in srgb,var(--c),#000 40%) 100%)}
+.c0{--c:var(--jaune);--t:#4d3300}.c1{--c:var(--rouge);--t:#fff}.c2{--c:var(--bleu);--t:#fff}
+.cles{display:flex;flex-wrap:wrap;gap:6px 22px;margin:0;font-size:15px;font-weight:500}
+.cle{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.bi{display:inline-grid;place-items:center;flex:none;width:26px;height:26px;border-radius:50%;font:700 14px/1 Lexend,system-ui,sans-serif;color:var(--t);vertical-align:middle}
+.bi.petit{width:20px;height:20px;font-size:12px}
 .bar{display:flex;width:74%;height:7px;margin:8px 0 3px;border-radius:4px;overflow:hidden;background:rgb(0 0 0/.12)}
 .bar i{display:block}
 .bar i.c0{background:var(--jaune)}.bar i.c1{background:var(--rouge)}.bar i.c2{background:var(--bleu)}
 .cpt{display:flex;flex-direction:column;align-items:center;min-height:calc(var(--k,2)*1.35em);font-size:13px;line-height:1.35;font-variant-numeric:tabular-nums}
 .cpt span{display:flex;align-items:center;gap:4px;white-space:nowrap}
 .dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex:none}
-.godet{position:relative;width:66%;aspect-ratio:5/3;margin-top:8px;border-radius:4px}
+.godet{position:relative;width:66%;aspect-ratio:5/3;margin-top:8px;border-radius:4px;container-type:inline-size}
+.godet .b::after{font-size:21cqw}
+@container (max-width:52px){.godet>.b::after{display:none}}
 .godet .corps{clip-path:polygon(0 0,100% 0,84% 100%,16% 100%)}
 .godet .b{position:absolute;left:27%;width:46%;bottom:6%}
 .godet.ok{outline:2px solid var(--acc);outline-offset:3px}
@@ -76,7 +95,7 @@ button.allu{cursor:pointer}
 button.allu:focus-visible{outline:3px solid var(--acc);outline-offset:0}
 .verre.pulse .corps{animation:pulse .8s ease-out}
 @keyframes pulse{30%{transform:scale(1.07)}}
-.vol{position:fixed;z-index:40;border-radius:50%;pointer-events:none}
+.vol{position:fixed;z-index:40;display:grid;place-items:center;border-radius:50%;pointer-events:none;font-weight:700;line-height:1;color:var(--t)}
 .jeu{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,370px);gap:clamp(18px,2.6vw,36px);align-items:start}
 .duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3.4vw,52px);align-items:start}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(18px,2.4vw,28px)}
@@ -85,11 +104,15 @@ button.allu:focus-visible{outline:3px solid var(--acc);outline-offset:0}
 .etat p{margin:0 0 8px;max-width:62ch}
 .etat ul{margin:4px 0 10px;padding-left:0;list-style:none}
 .etat li{display:flex;align-items:center;gap:8px;margin:3px 0}
+.etat .options{display:grid;gap:8px;margin:8px 0 4px}
+.options li,.fait{display:flex;align-items:center;gap:10px}
+.proba{color:var(--mute);white-space:nowrap}
 .actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 4px}
 .btn{font:inherit;font-weight:500;min-height:48px;padding:10px 20px;border-radius:12px;border:2px solid var(--acc);background:var(--acc);color:var(--acc-ink);cursor:pointer}
 .btn:hover{filter:brightness(1.08)}
 .btn.second{background:transparent;color:var(--acc)}
 .btn.jeter{background:var(--alerte);border-color:var(--alerte);color:var(--alerte-ink)}
+.btn.j0,.btn.j1{background:var(--c);border-color:var(--c);color:var(--ci)}
 .btn:disabled{opacity:.4;cursor:not-allowed;filter:none}
 .liens{display:flex;flex-wrap:wrap;gap:0 22px}
 .lien{font:inherit;font-size:15px;background:none;border:0;padding:0;min-height:44px;color:var(--acc);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
@@ -104,13 +127,14 @@ button.allu:focus-visible{outline:3px solid var(--acc);outline-offset:0}
 .chiffres div{display:flex;flex-direction:column}
 .chiffres dt{font-size:14px;color:var(--mute)}
 .chiffres dd{margin:0;font-size:30px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}
+.chiffres .j0 dt,.chiffres .j1 dt{color:var(--c);font-weight:700}
 .fig{position:relative;height:210px}
 .fig.vide{height:72px}
 .fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .fig text{font:13px Lexend,system-ui,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 .legende{font-size:14px;color:var(--mute);margin:8px 0 0}
 .entr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
-select,input[type=number]{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--verre-o);border-radius:10px;background:var(--bg);color:var(--ink)}
+select,input[type=number],input[type=text],input[type=password]{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border:1px solid var(--verre-o);border-radius:10px;background:var(--bg);color:var(--ink)}
 .note{font-size:14px;color:var(--mute);margin:4px 0 0;flex-basis:100%}
 .regles{padding-top:clamp(4px,1.6vw,22px)}
 .regles>div+div{margin-top:14px}
@@ -131,35 +155,127 @@ table{border-collapse:collapse;width:100%;max-width:760px;font-size:15px;margin:
 th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line)}
 th{font-weight:500;color:var(--mute);font-size:14px}
 .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+code{font-size:.92em;background:var(--panel);border:1px solid var(--line);padding:0 5px;border-radius:5px;overflow-wrap:anywhere}
+/* Les deux joueurs */
+.j0{--c:var(--j0);--ci:var(--j0-ink)}.j1{--c:var(--j1);--ci:var(--j1-ink)}
+.partie{display:grid;grid-template-columns:minmax(0,170px) minmax(0,1fr) minmax(0,170px);grid-template-areas:"p0 rangee p1" ". reste .";gap:14px clamp(10px,2vw,28px);align-items:center}
+.place{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 10px 12px;border:2px solid transparent;border-radius:16px;background:color-mix(in srgb,var(--bg) 62%,transparent);text-align:center}
+.place.j0{grid-area:p0}.place.j1{grid-area:p1}
+.place.actif{border-color:var(--c);box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 24%,transparent)}
+.place.gagne{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--bg))}
+.place .nom{width:100%;margin:0;font:700 18px/1.3 Lexend,system-ui,sans-serif;color:var(--c);text-align:center;overflow-wrap:anywhere}
+.place input.nom{min-height:40px;padding:4px 6px;border:0;border-bottom:2px dashed color-mix(in srgb,var(--c) 45%,transparent);border-radius:6px 6px 0 0;background:transparent}
+.place input.nom:hover{background:color-mix(in srgb,var(--bg) 60%,transparent)}
+.niveau{margin:0;font-size:13px;color:var(--mute)}
+.pts{margin:0;font-size:14px;color:var(--mute)}
+.pts b{display:block;font-size:40px;line-height:1.05;color:var(--ink);font-variant-numeric:tabular-nums}
+.badge{min-height:28px;margin:2px 0 0}
+.badge span{display:inline-block;padding:2px 12px;border-radius:999px;background:var(--c);color:var(--ci);font-size:14px;font-weight:500}
+.rangee{grid-area:rangee;display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,60px));justify-content:center;gap:clamp(2px,calc(11vw / var(--n,8)),16px);padding-block:10px 4px}
+.case{display:flex;flex-direction:column;align-items:center}
+.rangee .allu{height:clamp(100px,16vw,190px);margin-top:0}
+.rangee .allu::before{width:min(clamp(6px,1.1vw,11px),45%)}
+.rangee .allu::after{width:min(clamp(11px,1.9vw,20px),95%)}
+.qui{display:block;width:min(10px,80%);aspect-ratio:1;margin-top:6px;border-radius:50%}
+.qui.j0,.qui.j1{background:var(--c)}
+.partie .reste{grid-area:reste;margin:0}
+.duel .jeu{align-items:center}
+.pion{display:inline-block;flex:none;width:14px;height:14px;border-radius:50%;background:var(--c)}
+.log b.j0,.log b.j1{color:var(--c);font-weight:700}
+.bulle{padding:10px 14px;border-radius:14px 14px 14px 4px;background:color-mix(in srgb,var(--j1) 14%,var(--bg))}
+.histo{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.histo li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;font-size:15px;line-height:1.4}
+.h-num{font-weight:500;min-width:5.6em}
+.h-seq{display:flex;flex-wrap:wrap;align-items:center;gap:4px 5px;font-variant-numeric:tabular-nums}
+.pas{display:inline-block;padding:0 7px;border-radius:7px;background:var(--c);color:var(--ci);font-size:13px;font-weight:700;line-height:1.6}
+.h-res{color:var(--mute)}
+/* L'espace enseignant */
+.pilote{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(18px,2.6vw,36px);align-items:start}
+.connexion{display:flex;align-items:baseline;gap:10px;margin:0 0 16px;font-size:15px}
+.voyant{flex:none;width:12px;height:12px;border-radius:50%;background:var(--perdu);translate:0 1px}
+.connexion.ok .voyant{background:var(--acc)}
+.connexion.ko .voyant{background:var(--alerte)}
+.code{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:0 0 18px;padding:14px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.code label{font-weight:500}
+.code input{width:9em}
+.gros-stop{display:flex;align-items:center;justify-content:center;gap:16px;width:100%;min-height:88px;margin:8px 0 18px;padding:12px 20px;border:0;border-radius:16px;background:var(--stop);box-shadow:0 5px 0 #8a140e;color:#fff;font:700 clamp(22px,2.6vw,30px)/1.1 Lexend,system-ui,sans-serif;cursor:pointer}
+.gros-stop:active{translate:0 3px;box-shadow:0 2px 0 #8a140e}
+.gros-stop.rouvrir{background:var(--acc);color:var(--acc-ink);box-shadow:0 5px 0 color-mix(in srgb,var(--acc),#000 40%)}
+.gros-stop:disabled{opacity:.42;cursor:not-allowed;translate:none}
+.octo{display:grid;place-items:center;flex:none;width:46px;aspect-ratio:1;background:#fff;clip-path:var(--octo)}
+.octo::after{content:"";width:84%;aspect-ratio:1;background:var(--stop);clip-path:var(--octo)}
+.rouvrir .octo::after{background:var(--acc)}
+.pages-etat{margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
+.pages-etat li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.p-nom{display:flex;flex-direction:column;flex:1 1 210px}
+.p-nom small{font-size:14px;color:var(--mute)}
+.p-etat{display:inline-flex;align-items:center;gap:6px;font-weight:500}
+.p-etat::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc)}
+.p-etat.bloquee{color:var(--alerte)}
+.p-etat.bloquee::before{background:var(--stop)}
+.bascule{min-width:124px;min-height:44px;padding:8px 14px;font-size:15px}
+.apercu{margin:0 0 18px;padding:24px 16px;border-radius:14px;background:#1c120d;color:#fff;text-align:center}
+.apercu .panneau-stop{width:104px;margin-bottom:14px}
+.apercu .panneau-stop span{font-size:26px}
+.apercu p{margin:0 auto;max-width:26ch;font-size:20px;font-weight:700;line-height:1.2;text-wrap:balance}
+.champ{display:block;margin-bottom:6px;font-size:15px}
+#p-msg{width:100%}
+.suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.puce{min-height:44px;padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:var(--bg);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}
+.puce:hover{border-color:var(--acc)}
+.puce:disabled{opacity:.45;cursor:not-allowed}
+.etapes{max-width:76ch;margin:6px 0 12px;padding-left:1.4em}
+.etapes li{margin:6px 0}
+.plus details>p{max-width:76ch}
+/* Le panneau STOP sur les pages des élèves */
+.verrou{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:24px;overflow:auto;background:rgb(24 14 10/.94);color:#fff;text-align:center}
+@supports (backdrop-filter:blur(4px)){.verrou{background:rgb(24 14 10/.86);backdrop-filter:blur(6px)}}
+.verrou:focus{outline:none}
+.panneau-stop{display:grid;place-items:center;width:clamp(150px,30vw,250px);aspect-ratio:1;margin:0 auto 26px;background:#fff;clip-path:var(--octo)}
+.panneau-stop span{display:grid;place-items:center;width:88%;aspect-ratio:1;background:var(--stop);clip-path:var(--octo);font:700 clamp(38px,7vw,68px)/1 Lexend,system-ui,sans-serif;color:#fff}
+.verrou .msg{max-width:24ch;margin:0 auto 14px;font-size:clamp(26px,4.4vw,44px);font-weight:700;line-height:1.15;text-wrap:balance}
+.verrou .sous{max-width:46ch;margin:0 auto;color:#eadfd6}
+.verrou .autres{margin:20px auto 0;color:#eadfd6}
+.verrou a{color:#fff;font-weight:500;text-underline-offset:3px}
+.verrou:not([hidden]) .panneau-stop{animation:arrive .4s cubic-bezier(.2,1.5,.4,1)}
+@keyframes arrive{from{transform:scale(.5);opacity:0}}
 .pied{font-size:14px;color:var(--mute);border-top:1px solid var(--line)}
-.pied p{margin:0;max-width:90ch}
+.pied p{margin:0 0 8px;max-width:90ch}
+.pied p:last-child{margin:0}
 .pied a{color:var(--acc)}
+.classe-etat{font-weight:500;color:var(--ink)}
 @media(max-width:1000px){.jeu{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:860px){.duo{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.reste b{font-size:24px}.titre p{font-size:15px}.godet{margin-top:6px}th,td{padding:6px 4px}}
-@media(prefers-reduced-motion:reduce){.allu.part::before,.allu.part::after,.verre.pulse .corps{animation:none}}
+@media(max-width:860px){.duo,.pilote{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.onglets{flex:1 1 100%}.onglets a{flex:1 1 0;align-items:center;padding:6px 8px;text-align:center}.onglets a span{display:none}.partie{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"p0 p1" "rangee rangee" "reste reste"}}
+@media(max-width:600px){.reste b{font-size:24px}.titre-vue p{font-size:15px}.godet{margin-top:6px}th,td{padding:6px 4px}.pts b{font-size:32px}.onglets a{font-size:15px}}
+@media(prefers-reduced-motion:reduce){.allu.part::before,.allu.part::after,.verre.pulse .corps,.verrou:not([hidden]) .panneau-stop{animation:none}}
 </style>
 </head>
 <body>
-<header class="band"><div class="in tete">
-  <div class="titre">
-    <h1>La machine qui apprend le jeu de Nim</h1>
-    <p>Des verres, des billes et des allumettes&nbsp;: jouez contre la machine, punissez-la ou récompensez-la à la fin de chaque partie, et regardez-la apprendre.</p>
-  </div>
-  <nav class="onglets" role="tablist" aria-label="Version de l’expérience">
-    <a role="tab" id="tab-1" href="#version-1" aria-selected="true"><b>Version 1</b><span>punition seule</span></a>
-    <a role="tab" id="tab-2" href="#version-2" aria-selected="false"><b>Version 2</b><span>punition et récompense</span></a>
+<header class="band entete"><div class="in">
+  <a class="marque" href="#machine">Le jeu de Nim</a>
+  <nav class="onglets" aria-label="Pages de l’activité">
+    <a href="#machine" data-vue="machine" aria-current="page"><b>La machine qui apprend</b><span>punition et récompense</span></a>
+    <a href="#a-deux" data-vue="a-deux"><b>À deux</b><span>deux élèves face à face</span></a>
+    <a href="#contre-ordinateur" data-vue="contre-ordinateur"><b>Contre l’ordinateur</b><span>sans partenaire</span></a>
   </nav>
 </div></header>
 
 <main>
+<!-- ================= Page 1 : la machine qui apprend ================= -->
+<section class="vue" id="vue-machine" data-vue="machine" aria-labelledby="h-machine">
+<div class="band titre-vue"><div class="in">
+  <h1 id="h-machine">La machine qui apprend le jeu de Nim</h1>
+  <p>Des verres, des billes et des allumettes&nbsp;: jouez contre la machine, punissez-la quand elle perd, récompensez-la quand elle gagne, et regardez-la apprendre.</p>
+</div></div>
 <section class="band table" aria-label="La machine"><div class="in jeu">
   <div class="machine">
     <div class="barre">
-      <p class="reste" id="reste">Il reste <b>8</b> allumettes</p>
+      <p class="cles" id="cles"><span class="cle"><span class="bi c0">1</span>bille jaune&nbsp;: prendre 1 allumette</span><span class="cle"><span class="bi c1">2</span>bille rouge&nbsp;: prendre 2 allumettes</span></p>
       <div class="reserve" id="reserve"><span>Réserve</span></div>
     </div>
     <div class="plateau" id="plateau"></div>
+    <p class="reste" id="reste">Il reste <b>8</b> allumettes</p>
   </div>
   <section class="panel" id="op" aria-labelledby="etat-titre">
     <div class="etat" aria-live="polite">
@@ -182,12 +298,12 @@ th{font-weight:500;color:var(--mute);font-size:14px}
     <p class="legende">Courbe&nbsp;: part des parties gagnées par la machine sur les 10 dernières. Carrés&nbsp;: une case par partie, pleine si la machine a gagné.</p>
     <form class="entr" id="f-entr">
       <label for="e-adv">Faire jouer la machine contre</label>
-      <select id="e-adv"><option value="expert">un joueur expert</option><option value="hasard">un joueur qui joue au hasard</option></select>
+      <select id="e-adv"><option value="expert">un joueur expert</option><option value="eleve">un élève virtuel</option><option value="hasard">un joueur qui joue au hasard</option></select>
       <select id="e-nb" aria-label="Nombre de parties"><option value="10">10 parties</option><option value="20">20 parties</option><option value="50">50 parties</option><option value="200">200 parties</option></select>
       <button class="btn second" type="submit">Lancer</button>
-      <p class="note" id="e-note">Les parties sont jouées instantanément, avec la règle d’apprentissage de cette version.</p>
+      <p class="note" id="e-note">Les parties sont jouées instantanément, avec la punition et la récompense. L’élève virtuel est celui de la page «&nbsp;Contre l’ordinateur&nbsp;», niveau moyen.</p>
     </form>
-    <div class="liens"><button class="lien" id="b-raz" type="button">Remettre cette machine à zéro</button></div>
+    <div class="liens"><button class="lien" id="b-raz" type="button">Remettre la machine à zéro</button></div>
   </section>
 
   <section class="regles" aria-label="Règles">
@@ -202,8 +318,8 @@ th{font-weight:500;color:var(--mute);font-size:14px}
   </div>
   <div>
     <h2>Comment elle apprend</h2>
-    <p><b>Version 1.</b> Si la machine perd, on jette toutes les billes qu’elle a jouées&nbsp;: c’est la punition. Si elle gagne, on les remet dans leurs verres.</p>
-    <p><b>Version 2.</b> En plus, si elle gagne, chaque bille jouée retourne dans son verre avec une deuxième bille de la même couleur&nbsp;: c’est la récompense.</p>
+    <p><b>Punition.</b> Si la machine perd, on jette toutes les billes qu’elle a jouées&nbsp;: elle aura moins de chances de rejouer ces coups.</p>
+    <p><b>Récompense.</b> Si elle gagne, chaque bille jouée retourne dans son verre avec une deuxième bille de la même couleur, prise dans la réserve&nbsp;: elle aura plus de chances de rejouer ces coups.</p>
     <p>Si un verre se vide, on y remet <span data-t="init">2</span> billes de chaque couleur. D’après l’article, la machine devient assez bonne en 10 à 15 parties et excellente vers 20.</p>
   </div>
   </section>
@@ -226,33 +342,287 @@ th{font-weight:500;color:var(--mute);font-size:14px}
     <div class="scroll"><table id="strat"></table></div>
   </details>
 </div></section>
+</section>
+
+<!-- ================= Page 2 : à deux ================= -->
+<section class="vue duel" id="vue-a-deux" data-vue="a-deux" aria-labelledby="h-a-deux" hidden>
+<div class="band titre-vue"><div class="in">
+  <h1 id="h-a-deux">Le jeu de Nim à deux</h1>
+  <p>Deux élèves face à face et une rangée d’allumettes. Écrivez vos prénoms, jouez plusieurs parties et cherchez s’il existe une façon de gagner à coup sûr.</p>
+</div></div>
+<section class="band table" aria-label="La table de jeu"><div class="in jeu">
+  <div class="partie">
+    <div class="place j0" data-j="0">
+      <input class="nom" type="text" maxlength="20" value="Élève 1" aria-label="Prénom du premier joueur" autocomplete="off" spellcheck="false">
+      <p class="pts"><b>0</b> <span>victoire</span></p>
+      <p class="badge"></p>
+    </div>
+    <div class="rangee" role="group" aria-label="Allumettes"></div>
+    <div class="place j1" data-j="1">
+      <input class="nom" type="text" maxlength="20" value="Élève 2" aria-label="Prénom du second joueur" autocomplete="off" spellcheck="false">
+      <p class="pts"><b>0</b> <span>victoire</span></p>
+      <p class="badge"></p>
+    </div>
+    <p class="reste">Il reste <b>8</b> allumettes</p>
+  </div>
+  <section class="panel op" aria-labelledby="t-a-deux">
+    <div class="etat" aria-live="polite">
+      <h2 class="etat-titre" id="t-a-deux">À Élève 1 de jouer</h2>
+      <div class="etat-texte"></div>
+    </div>
+    <div class="actions"></div>
+    <div class="liens"></div>
+    <h3>Déroulé de la partie</h3>
+    <div class="log-zone"><p class="vide">Aucun coup joué pour l’instant.</p></div>
+  </section>
+</div></section>
+
+<div class="band"><div class="in duo">
+  <section class="panel" aria-labelledby="s-a-deux">
+    <h2 class="score-titre" id="s-a-deux">Aucune partie terminée pour l’instant</h2>
+    <dl class="chiffres scores"></dl>
+    <h3>Parties jouées</h3>
+    <div class="histo-zone"><p class="vide">Les parties terminées s’afficheront ici, avec tous leurs coups.</p></div>
+    <p class="legende">Chaque pastille est un coup&nbsp;: sa couleur dit qui a joué, le nombre qui la suit dit combien d’allumettes il restait.</p>
+    <div class="liens"><button class="lien b-raz" type="button">Remettre les scores à zéro</button></div>
+  </section>
+  <section class="regles" aria-label="Règles">
+    <div>
+      <h2>Le jeu</h2>
+      <p>On pose <b data-t="N">8</b> allumettes sur la table. Chacun son tour, on en prend <b data-t="coups">1 ou 2</b>. Celui ou celle qui prend la dernière a gagné.</p>
+      <p>On joue avec les boutons, en cliquant sur les allumettes ou avec les touches du clavier. Le premier joueur change à chaque partie.</p>
+    </div>
+    <div>
+      <h2>Pour trouver la stratégie</h2>
+      <p data-t="indice">Partez de la fin. Avec 1 ou 2 allumettes, celui ou celle qui joue gagne tout de suite. Et avec 3&nbsp;? Remontez ainsi jusqu’à 8 allumettes.</p>
+      <p>Regardez aussi la liste des parties jouées&nbsp;: combien d’allumettes restait-il quand le gagnant a pris la main pour de bon&nbsp;?</p>
+    </div>
+  </section>
+</div></div>
+
+<section class="band plus" aria-label="Réglages"><div class="in">
+  <details>
+    <summary>Réglages de la partie</summary>
+    <form class="form f-reglages">
+      <label>Allumettes au départ<input type="number" name="N" min="4" max="20" step="1" inputmode="numeric" value="8"></label>
+      <label>Coups permis<select name="coups"><option value="12">1 ou 2 allumettes</option><option value="123">1, 2 ou 3 allumettes</option><option value="134">1, 3 ou 4 allumettes</option></select></label>
+      <label>Qui commence&nbsp;?<select name="debut"><option value="alterne">Chacun son tour</option><option value="0">Toujours Élève 1</option><option value="1">Toujours Élève 2</option></select></label>
+      <div><button class="btn" type="submit">Appliquer</button><p class="note r-note"></p></div>
+    </form>
+  </details>
+</div></section>
+</section>
+
+<!-- ================= Page 3 : contre l'ordinateur ================= -->
+<section class="vue duel" id="vue-contre-ordinateur" data-vue="contre-ordinateur" aria-labelledby="h-contre-ordinateur" hidden>
+<div class="band titre-vue"><div class="in">
+  <h1 id="h-contre-ordinateur">Jouer contre l’ordinateur</h1>
+  <p>Pas de partenaire&nbsp;? L’ordinateur remplace le deuxième élève. Il joue comme un élève&nbsp;: il ne laisse pas passer une victoire facile, mais il lui arrive de se tromper.</p>
+</div></div>
+<section class="band table" aria-label="La table de jeu"><div class="in jeu">
+  <div class="partie">
+    <div class="place j0" data-j="0">
+      <p class="nom">Vous</p>
+      <p class="pts"><b>0</b> <span>victoire</span></p>
+      <p class="badge"></p>
+    </div>
+    <div class="rangee" role="group" aria-label="Allumettes"></div>
+    <div class="place j1" data-j="1">
+      <p class="nom">L’ordinateur</p>
+      <p class="niveau">niveau moyen</p>
+      <p class="pts"><b>0</b> <span>victoire</span></p>
+      <p class="badge"></p>
+    </div>
+    <p class="reste">Il reste <b>8</b> allumettes</p>
+  </div>
+  <section class="panel op" aria-labelledby="t-contre-ordinateur">
+    <div class="etat" aria-live="polite">
+      <h2 class="etat-titre" id="t-contre-ordinateur">À vous de jouer</h2>
+      <div class="etat-texte"></div>
+    </div>
+    <div class="actions"></div>
+    <div class="liens"></div>
+    <h3>Déroulé de la partie</h3>
+    <div class="log-zone"><p class="vide">Aucun coup joué pour l’instant.</p></div>
+  </section>
+</div></section>
+
+<div class="band"><div class="in duo">
+  <section class="panel" aria-labelledby="s-contre-ordinateur">
+    <h2 class="score-titre" id="s-contre-ordinateur">Aucune partie terminée pour l’instant</h2>
+    <dl class="chiffres scores"></dl>
+    <h3>Parties jouées</h3>
+    <div class="histo-zone"><p class="vide">Les parties terminées s’afficheront ici, avec tous leurs coups.</p></div>
+    <p class="legende">Chaque pastille est un coup&nbsp;: sa couleur dit qui a joué, le nombre qui la suit dit combien d’allumettes il restait.</p>
+    <div class="liens"><button class="lien b-raz" type="button">Remettre les scores à zéro</button></div>
+  </section>
+  <section class="regles" aria-label="Règles">
+    <div>
+      <h2>Le jeu</h2>
+      <p>On pose <b data-t="N">8</b> allumettes sur la table. Chacun son tour, on en prend <b data-t="coups">1 ou 2</b>. Celui ou celle qui prend la dernière a gagné. Le premier joueur change à chaque partie.</p>
+    </div>
+    <div>
+      <h2>Comment joue l’ordinateur</h2>
+      <p data-t="niveau">Il regarde quelques coups à l’avance, comme un élève qui découvre le jeu&nbsp;: il prend toujours la dernière allumette quand il le peut et évite de vous laisser gagner au coup suivant. Plus loin, il se trompe souvent&nbsp;: il ne connaît pas la stratégie gagnante.</p>
+    </div>
+    <div>
+      <h2>Pour trouver la stratégie</h2>
+      <p data-t="indice">Partez de la fin. Avec 1 ou 2 allumettes, celui ou celle qui joue gagne tout de suite. Et avec 3&nbsp;? Remontez ainsi jusqu’à 8 allumettes.</p>
+    </div>
+  </section>
+</div></div>
+
+<section class="band plus" aria-label="Réglages"><div class="in">
+  <details>
+    <summary>Réglages de la partie</summary>
+    <form class="form f-reglages">
+      <label>Allumettes au départ<input type="number" name="N" min="4" max="20" step="1" inputmode="numeric" value="8"></label>
+      <label>Coups permis<select name="coups"><option value="12">1 ou 2 allumettes</option><option value="123">1, 2 ou 3 allumettes</option><option value="134">1, 3 ou 4 allumettes</option></select></label>
+      <label>Qui commence&nbsp;?<select name="debut"><option value="alterne">Chacun son tour</option><option value="0">Toujours vous</option><option value="1">Toujours l’ordinateur</option></select></label>
+      <label>Niveau de l’ordinateur<select name="niveau"><option value="debutant">Débutant</option><option value="moyen">Moyen</option><option value="confirme">Confirmé</option></select></label>
+      <div><button class="btn" type="submit">Appliquer</button><p class="note r-note"></p></div>
+      <p class="note niv-note"></p>
+    </form>
+  </details>
+</div></section>
+</section>
+
+<!-- ================= Page 4 : espace enseignant ================= -->
+<section class="vue" id="vue-enseignant" data-vue="enseignant" aria-labelledby="h-enseignant" hidden>
+<div class="band titre-vue"><div class="in">
+  <h1 id="h-enseignant">Espace enseignant</h1>
+  <p>Bloquez d’un clic les pages des élèves&nbsp;: quand vous dites stop, c’est stop. Les élèves voient un panneau STOP et votre message jusqu’à ce que vous débloquiez.</p>
+</div></div>
+<section class="band table" aria-label="Commandes"><div class="in pilote">
+  <section class="panel" aria-labelledby="p-titre">
+    <p class="connexion" id="p-connexion"><i class="voyant"></i><span>Recherche du serveur de la classe…</span></p>
+    <form class="code" id="f-code" hidden>
+      <label for="p-code">Code enseignant</label>
+      <input id="p-code" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="64">
+      <button class="btn" type="submit">Valider</button>
+      <p class="note" id="p-code-note">Le code s’affiche au lancement du serveur, ou c’est celui choisi à son installation.</p>
+    </form>
+    <h2 id="p-titre">Les 3 pages des élèves sont ouvertes</h2>
+    <button class="gros-stop" id="p-stop" type="button" disabled><span class="octo" aria-hidden="true"></span><span class="lib">Tout bloquer</span></button>
+    <ul class="pages-etat" id="p-pages">
+      <li data-vue="machine"><span class="p-nom"><b>La machine qui apprend</b><small class="p-nb"></small></span><span class="p-etat">ouverte</span><button class="btn second bascule" type="button" disabled>Bloquer</button></li>
+      <li data-vue="a-deux"><span class="p-nom"><b>À deux</b><small class="p-nb"></small></span><span class="p-etat">ouverte</span><button class="btn second bascule" type="button" disabled>Bloquer</button></li>
+      <li data-vue="contre-ordinateur"><span class="p-nom"><b>Contre l’ordinateur</b><small class="p-nb"></small></span><span class="p-etat">ouverte</span><button class="btn second bascule" type="button" disabled>Bloquer</button></li>
+    </ul>
+    <p class="note" id="p-note" aria-live="polite"></p>
+  </section>
+  <section class="panel" aria-labelledby="p-apercu-titre">
+    <h2 id="p-apercu-titre">Ce que voient les élèves</h2>
+    <div class="apercu" aria-hidden="true"><div class="panneau-stop"><span>STOP</span></div><p id="p-apercu-msg">On arrête de jouer et on écoute.</p></div>
+    <label class="champ" for="p-msg">Message affiché sous le panneau</label>
+    <input id="p-msg" type="text" maxlength="140" value="On arrête de jouer et on écoute." disabled>
+    <div class="suggestions" id="p-sugg">
+      <button class="puce" type="button" disabled>On arrête de jouer et on écoute.</button>
+      <button class="puce" type="button" disabled>Regardez le tableau.</button>
+      <button class="puce" type="button" disabled>Notez vos résultats sur votre feuille.</button>
+      <button class="puce" type="button" disabled>La séance est terminée, merci&nbsp;!</button>
+    </div>
+  </section>
+</div></section>
+
+<section class="band plus" aria-label="Mode d’emploi"><div class="in">
+  <details id="d-serveur">
+    <summary>Mettre en place le serveur de la classe</summary>
+    <p>Le blocage passe par un petit serveur lancé sur votre ordinateur. Les élèves ouvrent les pages depuis ce serveur, et vous les bloquez depuis cet espace.</p>
+    <ol class="etapes">
+      <li>Installez Python 3 (python.org) si votre ordinateur ne l’a pas déjà. Il n’y a rien d’autre à installer.</li>
+      <li>Placez <code>index.html</code> et <code>serveur.py</code> dans un même dossier, puis lancez <code>serveur.py</code>&nbsp;: double-clic sous Windows, ou <code>python3 serveur.py</code> dans un terminal.</li>
+      <li>La fenêtre du serveur affiche l’adresse à donner aux élèves, par exemple <code>http://192.168.1.23:8000</code>, et votre code enseignant.</li>
+      <li>Ouvrez l’espace enseignant à l’adresse <code>http://localhost:8000/#enseignant</code> et tapez le code.</li>
+    </ol>
+    <p>Les ordinateurs des élèves doivent être sur le même réseau que le vôtre. Si Windows le demande, autorisez Python à communiquer sur le réseau privé. Laissez la fenêtre du serveur ouverte pendant toute la séance.</p>
+  </details>
+</div></section>
+</section>
 </main>
 
 <footer class="band pied"><div class="in">
+  <p class="classe-etat" id="f-classe" hidden></p>
   <p>D’après Olivier Druet, <a href="https://culturesciencesphysique.ens-lyon.fr/ressource/IA-Nim-1.xml">«&nbsp;Intelligence artificielle et jeu de Nim (1/2)&nbsp;: fonctionnement de l’apprentissage par renforcement&nbsp;»</a>, CultureSciences-Physique, ENS de Lyon, 2023. Atelier imaginé par Éric Duchêne et Aline Parreau.</p>
+  <p><a href="#enseignant">Espace enseignant</a></p>
 </div></footer>
+
+<div class="verrou" id="verrou" role="alertdialog" aria-modal="true" aria-labelledby="v-msg" aria-describedby="v-sous" tabindex="-1" hidden>
+  <div>
+    <div class="panneau-stop" aria-hidden="true"><span>STOP</span></div>
+    <p class="msg" id="v-msg">On arrête de jouer et on écoute.</p>
+    <p class="sous" id="v-sous">La page se débloquera toute seule quand on pourra reprendre.</p>
+    <p class="autres" id="v-autres"></p>
+  </div>
+</div>
 
 <script>
 {
 const $ = s => document.querySelector(s), $$ = s => document.querySelectorAll(s);
 const COUL = [{nom: 'jaune', pl: 'jaunes'}, {nom: 'rouge', pl: 'rouges'}, {nom: 'bleue', pl: 'bleues'}];
-const PRESETS = {'12': [1, 2], '123': [1, 2, 3], '134': [1, 3, 4]};
-const DEFAUT = {N: 8, coups: '12', init: 2, debut: 'machine'};
-const CLE = 'nim-gobelets-billes';
 const reduit = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const somme = a => a.reduce((x, y) => x + y, 0);
 const pl = (n, un, plus) => n + ' ' + (n > 1 ? (plus || un + 's') : un);
-const pct = x => Math.round(x * 100) + ' %';
+const pct = x => Math.round(x * 100) + ' %';
 const liste = (a, et = 'et') => a.length < 2 ? (a[0] ?? '') : a.slice(0, -1).join(', ') + ' ' + et + ' ' + a[a.length - 1];
 const hasard = a => a[Math.floor(Math.random() * a.length)];
 const attendre = ms => new Promise(r => setTimeout(r, ms));
 const borne = (x, a, b) => Math.min(b, Math.max(a, Math.round(+x) || a));
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const indices = (C, n) => C.map((k, i) => i).filter(i => C[i] <= n);
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const lire = (cle, st = localStorage) => { try { return JSON.parse(st.getItem(cle)); } catch (e) { return null; } };
+const ecrire = (cle, v, st = localStorage) => { try { if (v == null) st.removeItem(cle); else st.setItem(cle, JSON.stringify(v)); } catch (e) {} };
 
-/* ---------- Le moteur : la machine et ses règles, sans affichage ---------- */
+/* ---------- Les règles du jeu, et l'élève virtuel ---------- */
+const PRESETS = {'12': [1, 2], '123': [1, 2, 3], '134': [1, 3, 4]};
+// L'élève virtuel regarde un certain nombre de coups à l'avance (sa « profondeur »), tirée au hasard à chaque coup
+const NIVEAUX = {
+  debutant: {nom: 'débutant', p: [[1, .5], [2, .5]], texte: 'Débutant : il prend la dernière allumette quand il le peut, mais se trompe souvent avant.', regle: 'Il joue comme un élève qui découvre le jeu : il prend la dernière allumette quand il le peut, mais il lui arrive de vous laisser gagner au coup suivant.'},
+  moyen: {nom: 'moyen', p: [[2, .5], [3, .35], [5, .15]], texte: 'Moyen : il évite de vous laisser gagner au coup suivant et voit parfois un peu plus loin, sans connaître la stratégie gagnante.', regle: 'Il regarde quelques coups à l’avance, comme un élève qui a déjà joué quelques parties : il prend toujours la dernière allumette quand il le peut et évite de vous laisser gagner au coup suivant. Plus loin, il se trompe souvent : il ne connaît pas la stratégie gagnante.'},
+  confirme: {nom: 'confirmé', p: [[3, .45], [5, .55]], texte: 'Confirmé : il connaît une bonne partie de la stratégie gagnante, mais se trompe encore en début de partie.', regle: 'Il joue comme un élève qui a presque trouvé la stratégie : il ne se trompe plus en fin de partie, mais il lui arrive encore de mal commencer.'}
+};
+const Nim = {
+  PRESETS, NIVEAUX,
+  coups: c => PRESETS[c] || PRESETS['12'],
+  // P[n] vaut true si la position « n allumettes » est perdante pour le joueur qui doit jouer
+  perdantes(N, C) {
+    const P = [true];
+    for (let n = 1; n <= N; n++) P[n] = !C.some(k => k <= n && P[n - k]);
+    return P;
+  },
+  // Valeur d'une position pour le joueur qui doit jouer, vue à « prof » coups d'avance : 1 gagné, -1 perdu, 0 on ne sait pas
+  valeur(n, prof, C, memo = new Map()) {
+    if (n === 0) return -1;
+    if (prof <= 0) return 0;
+    const cle = n * 64 + prof;
+    if (memo.has(cle)) return memo.get(cle);
+    let v = -1;
+    for (const k of C) if (k <= n) { v = Math.max(v, -Nim.valeur(n - k, prof - 1, C, memo)); if (v === 1) break; }
+    memo.set(cle, v);
+    return v;
+  },
+  profondeur(niveau, alea = Math.random) {
+    const p = (NIVEAUX[niveau] || NIVEAUX.moyen).p;
+    let r = alea();
+    for (const [d, q] of p) { if (r < q) return d; r -= q; }
+    return p[p.length - 1][0];
+  },
+  // Coup de l'élève virtuel : le meilleur coup qu'il voit à cette profondeur, au hasard entre les ex aequo
+  coupEleve(n, C, prof, alea = Math.random) {
+    const ok = C.filter(k => k <= n), memo = new Map();
+    const notes = ok.map(k => -Nim.valeur(n - k, prof - 1, C, memo));
+    const max = Math.max(...notes), choix = ok.filter((k, i) => notes[i] === max);
+    return choix[Math.floor(alea() * choix.length)];
+  }
+};
+window.Nim = Nim;
+
+/* ---------- Le moteur de la machine, sans affichage ---------- */
+const DEFAUT = {N: 8, coups: '12', init: 2, debut: 'machine'};
+const CLE = 'nim-gobelets-billes';
 const Moteur = {
-  coups: S => PRESETS[S.coups] || PRESETS['12'],
+  coups: S => Nim.coups(S.coups),
   verreInitial: (S, n) => Moteur.coups(S).map(k => (k <= n ? S.init : 0)),
   machine(S) {
     const m = {verres: [[]], godets: [-1], reste: S.N, tour: S.debut, phase: 'jeu', gagnant: null, log: [], hist: [], jetees: 0, ajoutees: 0, snaps: [], bilan: null};
@@ -291,33 +661,29 @@ const Moteur = {
     Moteur.finDeCoup(m, 'humain');
     return true;
   },
-  // Fin de partie : punition (billes jetées), ou billes remises (version 1), ou doublées (version 2)
-  apprendre(m, S, version, adv = 'vous') {
+  // Fin de partie : punition (billes jouées jetées) ou récompense (chaque bille jouée revient avec une deuxième)
+  apprendre(m, S, adv = 'vous') {
     const gagne = m.gagnant === 'machine', changes = [], vides = [];
     m.godets.forEach((i, n) => {
       if (i < 0) return;
       const avant = m.verres[n].slice(); avant[i]++;
-      if (!gagne) m.jetees++;
-      else { m.verres[n][i] += version === 2 ? 2 : 1; if (version === 2) m.ajoutees++; }
+      if (gagne) { m.verres[n][i] += 2; m.ajoutees++; } else m.jetees++;
       m.godets[n] = -1;
       changes.push({n, i, avant, apres: m.verres[n].slice()});
     });
     for (let n = 1; n <= S.N; n++) if (!somme(m.verres[n])) { m.verres[n] = Moteur.verreInitial(S, n); vides.push(n); }
     m.hist.push({g: gagne ? 1 : 0, adv});
     m.phase = 'appris'; m.snaps = [];
-    return (m.bilan = {gagne, version, changes, vides});
+    return (m.bilan = {gagne, changes, vides});
   },
-  perdantes(S) {
-    const C = Moteur.coups(S), P = [true];
-    for (let n = 1; n <= S.N; n++) P[n] = !C.some(k => k <= n && P[n - k]);
-    return P;
-  },
+  perdantes: S => Nim.perdantes(S.N, Moteur.coups(S)),
   coupAdversaire(S, reste, adv, P) {
-    const ok = Moteur.coups(S).filter(k => k <= reste);
+    const C = Moteur.coups(S), ok = C.filter(k => k <= reste);
+    if (adv === 'eleve') return Nim.coupEleve(reste, C, Nim.profondeur('moyen'));
     const bons = adv === 'expert' ? ok.filter(k => P[reste - k]) : [];
     return hasard(bons.length ? bons : ok);
   },
-  entrainer(m, S, version, adv, nb) {
+  entrainer(m, S, adv, nb) {
     const P = Moteur.perdantes(S);
     for (let g = 0; g < nb; g++) {
       Moteur.nouvellePartie(m, S);
@@ -325,71 +691,213 @@ const Moteur = {
         if (m.tour === 'machine') Moteur.tirer(m, S);
         else Moteur.jouer(m, S, Moteur.coupAdversaire(S, m.reste, adv, P));
       }
-      Moteur.apprendre(m, S, version, adv);
+      Moteur.apprendre(m, S, adv);
     }
     Moteur.nouvellePartie(m, S);
   }
 };
 window.NimMoteur = Moteur;
 
-/* ---------- État de la page ---------- */
+/* ---------- Les pages ---------- */
+const VUES = {machine: 'La machine qui apprend', 'a-deux': 'À deux', 'contre-ordinateur': 'Contre l’ordinateur', enseignant: 'Espace enseignant'};
+const PAGES = {machine: 'La machine qui apprend', 'a-deux': 'À deux', 'contre-ordinateur': 'Contre l’ordinateur'};
+let vue = 'machine';
+const vueDuHash = () => { const h = location.hash.slice(1); return VUES[h] ? h : 'machine'; };
+
+/* ---------- Le blocage décidé par l'enseignant ---------- */
+const MSG = 'On arrête de jouer et on écoute.';
+function normaliser(d) {
+  const b = d && typeof d.bloque === 'object' && d.bloque ? d.bloque : {};
+  const e = {bloque: {}, message: d && typeof d.message === 'string' && d.message.trim() ? d.message.trim().slice(0, 140) : MSG, connectes: null};
+  for (const p in PAGES) e.bloque[p] = b[p] === true;
+  if (d && d.connectes && typeof d.connectes === 'object') { e.connectes = {}; for (const p in PAGES) e.connectes[p] = Math.max(0, Math.floor(+d.connectes[p]) || 0); }
+  return e;
+}
+const Classe = {
+  mode: null, cherche: true, plateforme: typeof window.claude?.use === 'function', perdu: false, erreur: '',
+  etat: normaliser(null), id: Math.random().toString(36).slice(2, 12), jeton: lire('nim-jeton', sessionStorage) || '',
+  codeOk: false, proprio: false, ref: null, t: 0, gen: 0, file: Promise.resolve()
+};
+const bloque = (v = vue) => v !== 'enseignant' && !!Classe.etat.bloque[v];
+const peutPiloter = () => (Classe.mode === 'serveur' && Classe.codeOk && !Classe.perdu) || (Classe.mode === 'claude' && Classe.proprio && !Classe.erreur);
+function recevoir(d) { Classe.etat = normaliser(d); appliquerVerrou(); Pilote.rendre(); majPied(); }
+
+// Serveur de la classe (serveur.py) : on lui demande l'état toutes les 2 secondes
+async function sonder() {
+  clearTimeout(Classe.t);
+  const gen = Classe.gen;
+  try {
+    const r = await fetch(`api/etat?vue=${encodeURIComponent(vue)}&id=${Classe.id}`, {cache: 'no-store'});
+    if (!r.ok || !(r.headers.get('content-type') || '').includes('json')) throw new Error('absent');
+    const d = await r.json();
+    if (!d || typeof d.bloque !== 'object') throw new Error('absent');
+    const premier = Classe.mode !== 'serveur' || Classe.perdu;  // premier contact, ou retour du serveur (relancé ?)
+    Classe.mode = 'serveur'; Classe.cherche = false; Classe.perdu = false;
+    if (gen === Classe.gen) recevoir(d); else { Pilote.rendre(); majPied(); }
+    if (premier && Classe.jeton) reprendreSession();
+  } catch (e) {
+    Classe.cherche = false;
+    if (Classe.mode !== 'serveur') {
+      if (typeof window.claude?.use === 'function') { Classe.plateforme = true; brancherClaude(); return; }
+      Pilote.rendre(); majPied(); return;
+    }
+    Classe.perdu = true; Pilote.rendre(); majPied();
+  }
+  Classe.t = setTimeout(sonder, document.hidden ? 10000 : 2000);
+}
+// Le code n'est envoyé qu'une fois : le serveur remet alors un jeton, qui sert pour la suite de la séance.
+const garderJeton = j => { Classe.jeton = j; ecrire('nim-jeton', j || null, sessionStorage); };
+async function envoyer(corps) {
+  const options = {method: 'POST', headers: {'Content-Type': 'application/json'}, cache: 'no-store', body: JSON.stringify(corps)};
+  try {
+    const r = await fetch('api/etat', options);
+    if (r.status < 500) return r;
+  } catch (e) {}
+  await new Promise(f => setTimeout(f, 500));  // réseau capricieux : une seconde chance (la demande peut être rejouée sans risque)
+  return fetch('api/etat', options);
+}
+async function poster(corps, code) {
+  Classe.gen++;
+  try {
+    const r = await envoyer(code === undefined ? {...corps, jeton: Classe.jeton} : {...corps, code});
+    if (r.status === 403) { Classe.codeOk = false; garderJeton(''); throw new Error('code'); }
+    if (r.status === 429) throw new Error('essais');
+    if (!r.ok) throw new Error('serveur');
+    const d = await r.json();
+    if (typeof d.jeton === 'string' && d.jeton) garderJeton(d.jeton);
+    Classe.codeOk = true; Classe.perdu = false;
+    recevoir(d);
+  } finally { Classe.gen++; }
+}
+async function verifierCode(code) {
+  try {
+    await poster({}, code);
+    Pilote.note = '';
+  } catch (e) {
+    Pilote.note = e.message === 'code' ? 'Code incorrect : vérifiez-le et recommencez.' : e.message === 'essais' ? 'Trop d’essais : patientez une minute.' : 'Le serveur ne répond pas.';
+  }
+  Pilote.rendre();
+}
+async function reprendreSession() {  // page rechargée : le jeton est-il toujours valable ? (sinon, le code est redemandé)
+  try { await poster({}); } catch (e) {}
+  Pilote.rendre();
+}
+// Sur claude.ai : l'état est un document partagé ; seul le propriétaire de la page peut l'écrire
+async function brancherClaude() {
+  let db = null, user = null;
+  try { [db, user] = await Promise.all([window.claude.use('db'), window.claude.use('user')]); } catch (e) {}
+  Classe.cherche = false;
+  if (!db) { Pilote.rendre(); majPied(); return; }
+  Classe.mode = 'claude';
+  try { Classe.proprio = (await user?.isOwner()) ?? false; } catch (e) { Classe.proprio = false; }
+  try { Classe.ref = db.doc('classe/etat'); } catch (e) { Classe.mode = null; Pilote.rendre(); return; }
+  // Sans réponse de claude.ai au bout de 10 secondes, on le dit ; une réponse tardive rétablit tout.
+  const delai = setTimeout(() => { Classe.erreur = 'delai'; Pilote.rendre(); majPied(); }, 10000);
+  const panne = err => { clearTimeout(delai); Classe.erreur = err?.code || 'unavailable'; Pilote.rendre(); majPied(); };
+  try {
+    Classe.ref.onSnapshot(s => { clearTimeout(delai); Classe.erreur = ''; recevoir(s.exists ? s.data() : null); }, panne);
+  } catch (e) { panne(e); }
+  Pilote.rendre(); majPied();
+}
+function ecrireClaude(e) {
+  const corps = {bloque: {...e.bloque}, message: e.message, maj: Date.now()};
+  const suite = Classe.file.then(() => Classe.ref.set(corps));
+  Classe.file = suite.catch(() => {});
+  return suite.catch(err => { throw new Error(err?.code || 'refus'); });
+}
+async function changer(modif) {
+  if (!peutPiloter()) return;
+  const e = {bloque: {...Classe.etat.bloque, ...(modif.bloque || {})}, message: modif.message ?? Classe.etat.message};
+  Classe.etat = {...Classe.etat, bloque: e.bloque, message: e.message};
+  appliquerVerrou(); Pilote.rendre();
+  try {
+    if (Classe.mode === 'serveur') await poster(e); else await ecrireClaude(e);
+    Pilote.note = '';
+  } catch (err) {
+    Pilote.note = err.message === 'code' ? 'Le serveur ne vous reconnaît plus (il a peut-être redémarré) : tapez à nouveau votre code.' : 'La modification n’a pas pu être enregistrée. Réessayez.';
+  }
+  Pilote.rendre();
+}
+function brancherClasse() {
+  if (Classe.plateforme) brancherClaude();
+  else if (/^https?:$/.test(location.protocol)) sonder();
+  else { Classe.cherche = false; Pilote.rendre(); }
+}
+
+let verrouVu = false;
+function appliquerVerrou() {
+  const b = bloque(), ov = $('#verrou');
+  $('#v-msg').textContent = Classe.etat.message;
+  const ouvertes = Object.keys(PAGES).filter(p => p !== vue && !Classe.etat.bloque[p]);
+  let h = ouvertes.length ? `En attendant, ${ouvertes.length > 1 ? 'ces pages restent ouvertes' : 'cette page reste ouverte'}&nbsp;: ${ouvertes.map(p => `<a href="#${p}">${PAGES[p]}</a>`).join(' · ')}.` : '';
+  if (peutPiloter()) h += `${h ? '<br>' : ''}<a href="#enseignant">Retour à l’espace enseignant</a>`;
+  $('#v-autres').innerHTML = h;
+  for (const el of $$('body > header, main, body > footer')) el.inert = b;
+  ov.hidden = !b;
+  if (b && !verrouVu) ov.focus();
+  if (!b && verrouVu) { planifier(); O.planifier(); }
+  verrouVu = b;
+}
+function majPied() {
+  const f = $('#f-classe');
+  const t = Classe.mode !== 'serveur' ? '' : Classe.perdu ? 'Le serveur de la classe ne répond plus : la page garde le dernier état reçu.' : 'Page reliée au serveur de la classe.';
+  f.textContent = t; f.hidden = !t;
+}
+
+/* ---------- Page 1 : état de la machine ---------- */
 let store;
 const ui = {busy: false, cacheGodet: -1, cacheTous: false, montrer: null, parties: null, pulse: [], raz: false};
-const cur = () => store.mach[store.ui.ver];
-const neuf = () => { const S = {...DEFAUT}; return {v: 1, S, mach: {1: Moteur.machine(S), 2: Moteur.machine(S)}, ui: {ver: 1, auto: false}}; };
+const cur = () => store.m;
+const neuf = () => { const S = {...DEFAUT}; return {v: 2, S, m: Moteur.machine(S), ui: {auto: false}}; };
 function valide(d) {
   try {
-    if (!d || d.v !== 1 || !d.S || !PRESETS[d.S.coups] || !d.mach) return null;
-    const L = PRESETS[d.S.coups].length;
-    for (const v of [1, 2]) {
-      const m = d.mach[v];
-      if (!m || m.verres.length !== d.S.N + 1 || m.verres.slice(1).some(x => x.length !== L) || !Array.isArray(m.hist) || !Array.isArray(m.snaps)) return null;
-    }
-    d.ui = d.ui || {ver: 1, auto: false};
+    // ancienne version de la page (versions 1 et 2) : on garde la machine « punition et récompense »
+    if (d && d.v === 1 && d.mach && d.mach[2]) d = {v: 2, S: d.S, m: d.mach[2], ui: {auto: !!(d.ui && d.ui.auto)}};
+    if (!d || d.v !== 2 || !d.S || !PRESETS[d.S.coups] || !d.m) return null;
+    const L = PRESETS[d.S.coups].length, m = d.m;
+    if (m.verres.length !== d.S.N + 1 || m.verres.slice(1).some(x => x.length !== L) || !Array.isArray(m.hist) || !Array.isArray(m.snaps)) return null;
+    d.ui = d.ui || {auto: false};
     return d;
   } catch (e) { return null; }
 }
-function charger() { try { return valide(JSON.parse(localStorage.getItem(CLE))); } catch (e) { return null; } }
-function sauver() { try { localStorage.setItem(CLE, JSON.stringify(store)); } catch (e) {} }
-const verHash = () => (location.hash === '#version-2' ? 2 : location.hash === '#version-1' ? 1 : 0);
+const charger = () => valide(lire(CLE));
+const sauver = () => ecrire(CLE, store);
 
-/* ---------- Textes ---------- */
+/* ---------- Page 1 : textes ---------- */
 const nomBilles = (c, i) => pl(c, 'bille ' + COUL[i].nom, 'billes ' + COUL[i].pl);
 const compo = (v, n, C) => { const ok = indices(C, n); return liste(ok.filter(i => v[i]).map(i => nomBilles(v[i], i)).concat(ok.filter(i => !v[i]).map(i => 'aucune bille ' + COUL[i].nom))); };
-function chances(v, n, C) {
-  const tot = somme(v), ok = indices(C, n).filter(i => v[i] > 0);
-  if (!tot) return 'Ce verre est vide&nbsp;: on le remplit à nouveau avant de tirer.';
-  if (ok.length === 1) {
-    const i = ok[0];
-    return `${v[i] === 1 ? 'Il ne reste qu’une bille ' + COUL[i].nom : 'Il n’y a que des billes ' + COUL[i].pl}&nbsp;: la machine prendra forcément ${pl(C[i], 'allumette')}.`;
-  }
-  return 'Elle a ' + liste(ok.map(i => `${v[i]} chance${v[i] > 1 ? 's' : ''} sur ${tot} de prendre ${pl(C[i], 'allumette')}`)) + '.';
+const bi = (i, C, cls = '') => `<span class="bi c${i}${cls}" aria-hidden="true">${C[i]}</span>`;
+// Ce que donne chaque couleur de bille, avec ses chances d'être tirée
+function options(v, n, C) {
+  const tot = somme(v), ok = indices(C, n);
+  if (!tot) return '<p>Ce verre est vide&nbsp;: on le remplit à nouveau avant de tirer.</p>';
+  if (ok.length === 1) return `<p class="fait">${bi(ok[0], C)}<span>Ce verre ne contient que des billes ${COUL[ok[0]].pl}&nbsp;: la machine prendra forcément ${pl(C[ok[0]], 'allumette')}.</span></p>`;
+  return '<ul class="options">' + ok.map(i => `<li>${bi(i, C)}<span>Bille ${COUL[i].nom}&nbsp;: la machine prend ${pl(C[i], 'allumette')} <span class="proba">(${v[i] ? `${v[i]} chance${v[i] > 1 ? 's' : ''} sur ${tot}` : `plus aucune bille ${COUL[i].nom}`})</span></span></li>`).join('') + '</ul>';
 }
 function bilanHTML(b, S, C) {
   if (!b) return '<p>Lancez une nouvelle partie.</p>';
   let h;
-  if (!b.gagne) h = b.changes.length ? `<p>${b.changes.length > 1 ? 'Les billes jouées sont parties' : 'La bille jouée est partie'} dans la réserve. La machine a désormais moins de chances de rejouer ${b.changes.length > 1 ? 'ces coups' : 'ce coup'}.</p>` : '<p>La machine n’avait joué aucun coup&nbsp;: rien n’a changé.</p>';
-  else if (b.version === 1) h = '<p>Les billes jouées sont revenues dans leurs verres&nbsp;: le contenu de la machine n’a pas changé. En version 1, seules les défaites la font apprendre.</p>';
-  else h = '<p>Chaque verre joué a gagné une bille de la couleur jouée&nbsp;: la machine a désormais plus de chances de rejouer ces coups.</p>';
+  if (b.gagne) h = '<p>Chaque verre joué a gagné une bille de la couleur jouée&nbsp;: la machine a désormais plus de chances de rejouer ces coups.</p>';
+  else h = b.changes.length ? `<p>${b.changes.length > 1 ? 'Les billes jouées sont parties' : 'La bille jouée est partie'} dans la réserve. La machine a désormais moins de chances de rejouer ${b.changes.length > 1 ? 'ces coups' : 'ce coup'}.</p>` : '<p>La machine n’avait joué aucun coup&nbsp;: rien n’a changé.</p>';
   const lignes = b.changes.filter(c => c.avant[c.i] !== c.apres[c.i]).map(c => {
     const t0 = somme(c.avant), t1 = somme(c.apres), a = c.avant[c.i], z = c.apres[c.i];
     const choix = indices(C, c.n).length > 1 && t0 && t1;
-    return `<li><i class="dot c${c.i}"></i><span>Verre ${c.n}&nbsp;: ${a} → ${pl(z, COUL[c.i].nom, COUL[c.i].pl)}${choix ? ` (prendre ${C[c.i]}&nbsp;: ${pct(a / t0)} → ${pct(z / t1)})` : ''}</span></li>`;
+    return `<li>${bi(c.i, C, ' petit')}<span>Verre ${c.n}&nbsp;: ${a} → ${pl(z, COUL[c.i].nom, COUL[c.i].pl)}${choix ? ` (prendre ${C[c.i]}&nbsp;: ${pct(a / t0)} → ${pct(z / t1)})` : ''}</span></li>`;
   });
   if (lignes.length) h += `<ul>${lignes.join('')}</ul>`;
   if (b.vides.length) h += `<p>${b.vides.length > 1 ? `Les verres ${liste(b.vides.map(String))} s’étaient vidés` : `Le verre ${b.vides[0]} s’était vidé`}&nbsp;: on y a remis ${S.init} ${S.init > 1 ? 'billes' : 'bille'} de chaque couleur.</p>`;
   return h;
 }
 
-/* ---------- Dessin de la machine ---------- */
+/* ---------- Page 1 : dessin de la machine ---------- */
 const parLigne = t => { for (let p = 2; p <= 8; p++) if (Math.ceil(t / p) <= Math.floor(1.3 * p)) return p; return 8; };
 const capacite = p => p * Math.floor(1.3 * p);
-function billes(v, n) {
+function billes(v, n, C) {
   const seq = [];
   v.forEach((c, i) => { for (let j = 0; j < c; j++) seq.push(i); });
   let s = (n * 7919 + seq.length * 104729 + v[0] * 31) % 2147483647 || 1;
   for (let j = seq.length - 1; j > 0; j--) { s = s * 16807 % 2147483647; const r = s % (j + 1); [seq[j], seq[r]] = [seq[r], seq[j]]; }
-  return seq.slice(0, capacite(parLigne(seq.length))).map(i => `<span class="b c${i}"></span>`).join('');
+  return seq.slice(0, capacite(parLigne(seq.length))).map(i => `<span class="b c${i}" data-k="${C[i]}"></span>`).join('');
 }
 function rendrePlateau(m, S, C) {
   const vis = ui.montrer ?? m.reste;
@@ -403,10 +911,10 @@ function rendrePlateau(m, S, C) {
     const marque = g >= 0 && m.phase === 'fin' ? (m.gagnant === 'machine' ? ' ok' : ' ko') : '';
     const cls = 'allu' + (n > vis ? ' prise' : '') + (ui.parties && n >= ui.parties[0] && n <= ui.parties[1] ? ' part' : '');
     h += `<div class="col${n === actif ? ' actif' : ''}">` +
-      `<div class="verre${ui.pulse.includes(n) ? ' pulse' : ''}" id="verre-${n}" role="img" aria-label="Verre ${n} : ${compo(v, n, C)}"><span class="corps"><span class="billes" style="--p:${parLigne(somme(v))}">${billes(v, n)}</span></span><span class="num">${n}</span></div>` +
+      `<div class="verre${ui.pulse.includes(n) ? ' pulse' : ''}" id="verre-${n}" role="img" aria-label="Verre ${n} : ${compo(v, n, C)}"><span class="corps"><span class="billes p${parLigne(somme(v))}" style="--p:${parLigne(somme(v))}">${billes(v, n, C)}</span></span><span class="num">${n}</span></div>` +
       `<div class="bar" aria-hidden="true">${ok.map(i => (v[i] ? `<i class="c${i}" style="flex:${v[i]}"></i>` : '')).join('')}</div>` +
-      `<div class="cpt" aria-hidden="true">${ok.map(i => `<span><i class="dot c${i}"></i>${v[i]}</span>`).join('')}</div>` +
-      `<div class="godet${marque}" id="godet-${n}"><span class="corps"></span>${montrerG ? `<span class="b c${g}"></span>` : ''}</div>` +
+      `<div class="cpt" aria-hidden="true">${ok.map(i => `<span><i class="dot c${i}"></i>×${v[i]}</span>`).join('')}</div>` +
+      `<div class="godet${marque}" id="godet-${n}"><span class="corps"></span>${montrerG ? `<span class="b c${g}" data-k="${C[g]}"></span>` : ''}</div>` +
       (prenable ? `<button class="${cls}" type="button" data-k="${k}" data-n="${n}" aria-label="Prendre ${pl(k, 'allumette')}"></button>` : `<div class="${cls}" aria-hidden="true"></div>`) +
       '</div>';
   }
@@ -417,23 +925,25 @@ function rendrePlateau(m, S, C) {
   const r = ui.montrer ?? m.reste;
   $('#reste').innerHTML = r ? `Il reste <b>${r}</b> allumette${r > 1 ? 's' : ''}` : 'Plus aucune allumette';
 }
-function rendreReserve(m, C, ver) {
+function rendreReserve(m, C) {
   $('#reserve').innerHTML = `<span class="tas" aria-hidden="true">${C.map((k, i) => `<i class="dot c${i}"></i>`).join('')}</span><span>Réserve</span>` +
     `<span><b>${m.jetees}</b> ${m.jetees > 1 ? 'billes jetées' : 'bille jetée'}</span>` +
-    (ver === 2 ? `<span><b>${m.ajoutees}</b> ${m.ajoutees > 1 ? 'billes ajoutées' : 'bille ajoutée'}</span>` : '');
+    `<span><b>${m.ajoutees}</b> ${m.ajoutees > 1 ? 'billes ajoutées' : 'bille ajoutée'}</span>`;
 }
 
-/* ---------- Panneau de l'opérateur ---------- */
-function rendreOperateur(m, S, C, ver) {
+/* ---------- Page 1 : panneau de l'opérateur ---------- */
+function rendreOperateur(m, S, C) {
   const n = m.reste, off = ui.busy ? ' disabled' : '';
   let titre, texte, actions;
   if (m.phase === 'jeu' && m.tour === 'machine') {
     titre = 'À la machine de jouer';
-    texte = `<p>Il reste ${pl(n, 'allumette')}. On tire une bille au hasard dans le verre ${n}, qui contient ${compo(m.verres[n], n, C)}.</p><p>${chances(m.verres[n], n, C)}</p>`;
+    texte = `<p>Il reste ${pl(n, 'allumette')}. On tire une bille au hasard dans le verre ${n}&nbsp;:</p>${options(m.verres[n], n, C)}`;
     actions = `<button class="btn" id="b-tirer" type="button"${off}>Tirer une bille du verre ${n}</button>`;
   } else if (m.phase === 'jeu') {
     titre = 'À vous de jouer';
-    texte = `<p>Il reste ${pl(n, 'allumette')}. Combien en prenez-vous&nbsp;? Vous pouvez aussi cliquer directement sur les allumettes.</p>`;
+    const der = m.log[m.log.length - 1];
+    texte = (der && der.qui === 'machine' ? `<p class="fait">${bi(der.i, C)}<span>La machine a tiré une bille ${COUL[der.i].nom} dans le verre ${der.n}&nbsp;: elle a pris ${pl(der.k, 'allumette')}.</span></p>` : '') +
+      `<p>Il reste ${pl(n, 'allumette')}. Combien en prenez-vous&nbsp;? Vous pouvez aussi cliquer directement sur les allumettes.</p>`;
     actions = C.map(k => `<button class="btn" type="button" data-prendre="${k}"${k > n || ui.busy ? ' disabled' : ''}>Prendre ${pl(k, 'allumette')}</button>`).join('');
   } else if (m.phase === 'fin') {
     const nb = m.godets.filter(i => i >= 0).length;
@@ -441,10 +951,6 @@ function rendreOperateur(m, S, C, ver) {
       titre = 'Vous avez gagné, la machine a perdu';
       texte = nb ? `<p>Vous avez pris la dernière allumette. <b>Punition</b>&nbsp;: ${nb > 1 ? `les ${nb} billes jouées par la machine, posées dans les petits gobelets, ne retournent pas dans leurs verres` : 'la bille jouée par la machine, posée dans un petit gobelet, ne retourne pas dans son verre'}. Elle aura moins de chances de rejouer ${nb > 1 ? 'ces coups' : 'ce coup'}.</p>` : '<p>Vous avez pris toutes les allumettes d’un coup&nbsp;: la machine n’a pas joué, il n’y a rien à jeter.</p>';
       actions = `<button class="btn jeter" id="b-apprendre" type="button"${off}>${nb ? 'Jeter toutes les billes jouées' : 'Continuer'}</button>`;
-    } else if (ver === 1) {
-      titre = 'La machine a gagné';
-      texte = '<p>Elle a pris la dernière allumette. Dans la version 1, on ne la récompense pas&nbsp;: on remet simplement les billes jouées dans leurs verres.</p>';
-      actions = `<button class="btn" id="b-apprendre" type="button"${off}>Remettre les billes dans leurs verres</button>`;
     } else {
       titre = 'La machine a gagné';
       texte = `<p>Elle a pris la dernière allumette. <b>Récompense</b>&nbsp;: ${nb > 1 ? 'chaque bille jouée retourne dans son verre' : 'la bille jouée retourne dans son verre'} avec une deuxième bille de la même couleur, prise dans la réserve. Elle aura plus de chances de rejouer ${nb > 1 ? 'ces coups' : 'ce coup'}.</p>`;
@@ -452,7 +958,7 @@ function rendreOperateur(m, S, C, ver) {
     }
   } else {
     const b = m.bilan;
-    titre = !b ? 'Prêt pour une partie' : !b.gagne ? 'Billes jetées' : b.version === 2 ? 'Coups gagnants doublés' : 'Billes remises en place';
+    titre = !b ? 'Prêt pour une partie' : b.gagne ? 'Coups gagnants doublés' : 'Billes jetées';
     texte = bilanHTML(b, S, C);
     actions = `<button class="btn" id="b-nouvelle" type="button"${off}>Nouvelle partie</button>`;
   }
@@ -466,12 +972,12 @@ function rendreOperateur(m, S, C, ver) {
   }
   $('#liens').innerHTML = liens;
   $('#log').innerHTML = m.log.length ? '<ol class="log">' + m.log.map(e => (e.qui === 'machine'
-    ? `<li><b>Machine</b>&nbsp;: ${e.vide ? 'verre vide rempli à nouveau, puis ' : ''}bille ${COUL[e.i].nom} tirée du verre ${e.n}, elle prend ${pl(e.k, 'allumette')}. Reste ${e.reste}.</li>`
+    ? `<li><b>Machine</b>&nbsp;: ${e.vide ? 'verre vide rempli à nouveau, puis ' : ''}${bi(e.i, C, ' petit')} bille ${COUL[e.i].nom} tirée du verre ${e.n}, elle prend ${pl(e.k, 'allumette')}. Reste ${e.reste}.</li>`
     : `<li><b>Vous</b>&nbsp;: vous prenez ${pl(e.k, 'allumette')}. Reste ${e.reste}.</li>`)).join('') + '</ol>'
     : '<p class="vide">Aucun coup joué pour l’instant.</p>';
 }
 
-/* ---------- Résultats ---------- */
+/* ---------- Page 1 : résultats ---------- */
 function rendreResultats(m) {
   const h = m.hist, G = h.length, W = h.filter(p => p.g).length, w = h.slice(-10).filter(p => p.g).length;
   $('#constat').textContent = !G ? 'Aucune partie terminée pour l’instant' : G <= 10 ? `La machine a gagné ${W} partie${W > 1 ? 's' : ''} sur ${G}` : `La machine a gagné ${w} des 10 dernières parties`;
@@ -487,7 +993,7 @@ function dessinerCourbe() {
   const L = 46, R = 10, T = 10, B = 40, pw = W - L - R, ph = H - T - B, pas = pw / G;
   const x = i => L + (i + 0.5) * pas, y = v => T + (1 - v) * ph;
   let g = '';
-  for (const v of [0, 0.5, 1]) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v * 100} %</text>`;
+  for (const v of [0, 0.5, 1]) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${v * 100} %</text>`;
   const pts = h.map((_, i) => { const a = Math.max(0, i - 9); let n = 0; for (let j = a; j <= i; j++) n += h[j].g; return x(i).toFixed(1) + ',' + y(n / (i - a + 1)).toFixed(1); });
   if (G > 1) g += `<polygon points="${x(0).toFixed(1)},${y(0)} ${pts.join(' ')} ${x(G - 1).toFixed(1)},${y(0)}" fill="var(--acc)" opacity=".12"/><polyline points="${pts.join(' ')}" fill="none" stroke="var(--acc)" stroke-width="2.5" stroke-linejoin="round"/>`;
   else g += `<circle cx="${x(0)}" cy="${y(h[0].g)}" r="4" fill="var(--acc)"/>`;
@@ -500,16 +1006,18 @@ function dessinerCourbe() {
   s.setAttribute('aria-label', `${G} parties terminées. Sur les ${Math.min(10, G)} dernières, la machine en a gagné ${w}.`);
 }
 
-/* ---------- Règles et stratégie ---------- */
+/* ---------- Page 1 : règles et stratégie ---------- */
 function rendreRegles(S, C) {
-  $$('[data-t=N]').forEach(e => { e.textContent = S.N; });
-  $$('[data-t=coups]').forEach(e => { e.textContent = liste(C.map(String), 'ou'); });
-  $$('[data-t=init]').forEach(e => { e.textContent = S.init; });
-  $$('[data-t=debut]').forEach(e => { e.textContent = S.debut === 'humain' ? 'Vous commencez.' : 'La machine commence.'; });
-  $$('[data-t=couleurs]').forEach(e => { e.textContent = C.map((k, i) => `${cap(COUL[i].nom)} : elle prend ${pl(k, 'allumette')}.`).join(' '); });
+  const V = $('#vue-machine'), tous = t => V.querySelectorAll(`[data-t=${t}]`);
+  tous('N').forEach(e => { e.textContent = S.N; });
+  tous('coups').forEach(e => { e.textContent = liste(C.map(String), 'ou'); });
+  tous('init').forEach(e => { e.textContent = S.init; });
+  tous('debut').forEach(e => { e.textContent = S.debut === 'humain' ? 'Vous commencez.' : 'La machine commence.'; });
+  tous('couleurs').forEach(e => { e.innerHTML = C.map((k, i) => `${bi(i, C, ' petit')} ${cap(COUL[i].nom)}&nbsp;: elle prend ${pl(k, 'allumette')}.`).join(' '); });
+  $('#cles').innerHTML = C.map((k, i) => `<span class="cle">${bi(i, C)}bille ${COUL[i].nom}&nbsp;: prendre ${pl(k, 'allumette')}</span>`).join('');
   const sauf = [];
   for (let n = 1; n <= S.N; n++) { const ok = indices(C, n); if (ok.length < C.length) sauf.push(`le verre ${n} (${liste(ok.map(i => COUL[i].pl))} seulement)`); }
-  $$('[data-t=sauf]').forEach(e => { e.textContent = sauf.length ? ', sauf ' + liste(sauf) : ''; });
+  tous('sauf').forEach(e => { e.textContent = sauf.length ? ', sauf ' + liste(sauf) : ''; });
 }
 function rendreStrategie(m, S, C) {
   const P = Moteur.perdantes(S), perd = [];
@@ -517,9 +1025,9 @@ function rendreStrategie(m, S, C) {
   $('#strat-texte').textContent = (perd.length
     ? `Les positions perdantes, pour qui doit jouer, sont ${liste(perd)} allumette${perd.length > 1 || +perd[0] > 1 ? 's' : ''}. Pour gagner, il faut toujours en laisser ${liste(perd, 'ou')} à l’adversaire, puis prendre la dernière. `
     : 'Avec ces règles, aucune position n’est perdante avant la fin. ') +
-    (P[S.N] ? `Avec ${S.N} allumettes au départ, c’est le second joueur qui peut gagner à coup sûr : si la machine commence contre un expert, elle perd à tous les coups.`
-      : `Avec ${S.N} allumettes au départ, c’est le premier joueur qui peut gagner à coup sûr : c’est pourquoi on fait commencer la machine.`) +
-    ' Le tableau montre, pour la machine de cette version, la probabilité de tirer un bon coup dans chaque verre.';
+    (P[S.N] ? `Avec ${S.N} allumettes au départ, c’est le second joueur qui peut gagner à coup sûr : si la machine commence contre un expert, elle perd à tous les coups.`
+      : `Avec ${S.N} allumettes au départ, c’est le premier joueur qui peut gagner à coup sûr : c’est pourquoi on fait commencer la machine.`) +
+    ' Le tableau montre, pour la machine, la probabilité de tirer un bon coup dans chaque verre.';
   let h = '<thead><tr><th>Verre</th><th>Bon coup</th><th class="n">Probabilité de le jouer</th></tr></thead><tbody>';
   for (let n = S.N; n >= 1; n--) {
     const v = m.verres[n], tot = somme(v), bons = indices(C, n).filter(i => P[n - C[i]]);
@@ -529,17 +1037,16 @@ function rendreStrategie(m, S, C) {
 }
 
 function rendre() {
-  const m = cur(), S = store.S, C = Moteur.coups(S), ver = store.ui.ver;
-  for (const v of [1, 2]) $('#tab-' + v).setAttribute('aria-selected', String(v === ver));
+  const m = cur(), S = store.S, C = Moteur.coups(S);
   rendrePlateau(m, S, C);
-  rendreReserve(m, C, ver);
-  rendreOperateur(m, S, C, ver);
+  rendreReserve(m, C);
+  rendreOperateur(m, S, C);
   rendreResultats(m);
   rendreRegles(S, C);
   rendreStrategie(m, S, C);
 }
 
-/* ---------- Animations ---------- */
+/* ---------- Page 1 : animations ---------- */
 function centre(sel, bille) {
   const el = $(sel);
   if (!el) return null;
@@ -548,10 +1055,11 @@ function centre(sel, bille) {
 }
 const taille = n => { const g = $('#godet-' + n); return g ? Math.max(10, g.getBoundingClientRect().width * 0.46) : 18; };
 function vol(a, b, i, retard = 0, t = 18) {
-  if (reduit || !a || !b) return Promise.resolve();
+  if (reduit || !a || !b || vue !== 'machine') return Promise.resolve();
   const el = document.createElement('span');
   el.className = 'vol c' + i;
   el.style.cssText = `left:${a.x - t / 2}px;top:${a.y - t / 2}px;width:${t}px;height:${t}px`;
+  if (t >= 22) { el.textContent = Moteur.coups(store.S)[i]; el.style.fontSize = Math.round(t * 0.46) + 'px'; }
   document.body.append(el);
   const dx = b.x - a.x, dy = b.y - a.y, haut = Math.max(36, Math.abs(dx) * 0.25), images = [];
   for (let s = 0; s <= 12; s++) {
@@ -567,17 +1075,17 @@ function focusPrincipal() {
   if (b) b.focus({preventScroll: true});
 }
 
-/* ---------- Actions ---------- */
+/* ---------- Page 1 : actions ---------- */
 let minuteur = 0;
 function planifier() {
   clearTimeout(minuteur);
   const m = cur();
-  if (store.ui.auto && !ui.busy && m.phase === 'jeu' && m.tour === 'machine') minuteur = setTimeout(tirage, reduit ? 300 : 800);
+  if (store.ui.auto && vue === 'machine' && !bloque('machine') && !ui.busy && m.phase === 'jeu' && m.tour === 'machine') minuteur = setTimeout(tirage, reduit ? 300 : 800);
 }
 function suite() { focusPrincipal(); planifier(); }
 async function tirage() {
   const m = cur(), S = store.S;
-  if (ui.busy || m.phase !== 'jeu' || m.tour !== 'machine') return;
+  if (ui.busy || bloque('machine') || m.phase !== 'jeu' || m.tour !== 'machine') return;
   clearTimeout(minuteur);
   const n = m.reste, depart = centre(`#verre-${n} .billes`), t = taille(n);
   ui.busy = true;
@@ -593,7 +1101,7 @@ async function tirage() {
 }
 async function jouer(k) {
   const m = cur(), avant = m.reste;
-  if (ui.busy || m.phase !== 'jeu' || m.tour !== 'humain') return;
+  if (ui.busy || bloque('machine') || m.phase !== 'jeu' || m.tour !== 'humain') return;
   if (!Moteur.jouer(m, store.S, k)) return;
   ui.busy = true; ui.parties = [m.reste + 1, avant];
   rendre(); sauver();
@@ -602,8 +1110,8 @@ async function jouer(k) {
   rendre(); suite();
 }
 async function apprendre() {
-  const m = cur(), S = store.S, ver = store.ui.ver;
-  if (ui.busy || m.phase !== 'fin') return;
+  const m = cur(), S = store.S;
+  if (ui.busy || bloque('machine') || m.phase !== 'fin') return;
   ui.busy = true;
   const gagne = m.gagnant === 'machine', res = centre('#reserve'), vols = [];
   let j = 0;
@@ -611,12 +1119,12 @@ async function apprendre() {
     if (i < 0) return;
     const a = centre(`#godet-${n} .b`), g = centre(`#verre-${n} .billes`), t = taille(n);
     vols.push(vol(a, gagne ? g : res, i, j * 110, t));
-    if (gagne && ver === 2) vols.push(vol(res, g, i, j * 110 + 180, t));
+    if (gagne) vols.push(vol(res, g, i, j * 110 + 180, t));
     j++;
   });
   ui.cacheTous = true; rendre();
   await Promise.all(vols);
-  const b = Moteur.apprendre(m, S, ver, 'vous');
+  const b = Moteur.apprendre(m, S, 'vous');
   ui.cacheTous = false; ui.busy = false;
   ui.pulse = b.changes.filter(c => c.avant[c.i] !== c.apres[c.i]).map(c => c.n).concat(b.vides);
   rendre(); sauver();
@@ -647,19 +1155,19 @@ function recommencer() {
 let razT = 0;
 function raz() {
   if (ui.busy) return;
-  const b = $('#b-raz'), txt = 'Remettre cette machine à zéro';
+  const b = $('#b-raz'), txt = 'Remettre la machine à zéro';
   clearTimeout(razT);
   if (!ui.raz) {
-    ui.raz = true; b.textContent = 'Confirmer : tout effacer pour cette version';
+    ui.raz = true; b.textContent = 'Confirmer : tout effacer';
     razT = setTimeout(() => { ui.raz = false; b.textContent = txt; }, 4000);
     return;
   }
   ui.raz = false; b.textContent = txt;
-  store.mach[store.ui.ver] = Moteur.machine(store.S);
+  store.m = Moteur.machine(store.S);
   rendre(); sauver(); planifier();
 }
 
-/* ---------- Réglages ---------- */
+/* ---------- Page 1 : réglages ---------- */
 function lireReglages() {
   const c = $('#r-coups').value;
   return {N: borne($('#r-n').value, 4, 12), coups: PRESETS[c] ? c : '12', init: borne($('#r-init').value, 1, 5), debut: $('#r-debut-h').checked ? 'humain' : 'machine'};
@@ -667,7 +1175,7 @@ function lireReglages() {
 function majNote() {
   const R = lireReglages(), S = store.S;
   const struct = R.N !== S.N || R.coups !== S.coups || R.init !== S.init;
-  $('#r-note').textContent = struct ? 'Appliquer remettra les deux machines à zéro.' : R.debut !== S.debut ? 'Le changement s’appliquera dès la prochaine partie.' : '';
+  $('#r-note').textContent = struct ? 'Appliquer remettra la machine à zéro.' : R.debut !== S.debut ? 'Le changement s’appliquera dès la prochaine partie.' : '';
 }
 function remplirReglages() {
   const S = store.S;
@@ -679,17 +1187,373 @@ function appliquer() {
   if (ui.busy) return;
   const R = lireReglages(), S = store.S, struct = R.N !== S.N || R.coups !== S.coups || R.init !== S.init;
   store.S = R;
-  if (struct) store.mach = {1: Moteur.machine(R), 2: Moteur.machine(R)};
-  else for (const v of [1, 2]) { const m = store.mach[v]; if (m.phase === 'jeu' && !m.log.length) Moteur.nouvellePartie(m, R); }
+  if (struct) store.m = Moteur.machine(R);
+  else { const m = store.m; if (m.phase === 'jeu' && !m.log.length) Moteur.nouvellePartie(m, R); }
   remplirReglages(); rendre(); sauver(); planifier();
-  $('#r-note').textContent = struct ? 'Réglages appliqués : les deux machines repartent de zéro.' : 'Réglages appliqués.';
+  $('#r-note').textContent = struct ? 'Réglages appliqués : la machine repart de zéro.' : 'Réglages appliqués.';
+}
+
+/* ---------- Pages 2 et 3 : une partie entre deux joueurs ---------- */
+const MOTS = [
+  ['Bien joué ! On en refait une ?', 'Zut, j’ai perdu… Je veux ma revanche !', 'Bravo, je ne l’avais pas vu venir.'],
+  ['J’ai gagné ! Une revanche ?', 'Gagné ! C’était serré.', 'Ouf, j’ai gagné celle-là.']
+];
+function creerDuel(R, o) {
+  const q = s => R.querySelector(s);
+  const NOMS = o.ordi ? ['Vous', 'L’ordinateur'] : ['Élève 1', 'Élève 2'];
+  const ui = {busy: false, parties: null, pense: false, t: 0, raz: false, razT: 0};
+  const neufE = () => ({v: 1, S: {N: 8, coups: '12', debut: 'alterne', niveau: 'moyen'}, noms: NOMS.slice(), score: [0, 0], prochain: 0, p: null, snaps: [], histo: []});
+  let E;
+  const C = () => Nim.coups(E.S.coups);
+  const nom = j => (o.ordi ? NOMS[j] : String(E.noms[j] || '').trim() || NOMS[j]);
+  const qui = j => (o.ordi ? (j ? 'l’ordinateur' : 'vous') : nom(j));
+  const pret = () => !ui.busy && vue === o.vue && !bloque(o.vue);
+  const sauver = () => ecrire(o.cle, E);
+  function valide(d) {
+    try {
+      if (!d || d.v !== 1 || !d.S || !PRESETS[d.S.coups] || !Array.isArray(d.score) || d.score.length !== 2 || !Array.isArray(d.histo) || !Array.isArray(d.snaps)) return null;
+      d.S.N = borne(d.S.N, 4, 20);
+      d.S.debut = ['alterne', '0', '1'].includes(String(d.S.debut)) ? String(d.S.debut) : 'alterne';
+      if (!NIVEAUX[d.S.niveau]) d.S.niveau = 'moyen';
+      if (!Array.isArray(d.noms) || d.noms.length !== 2) d.noms = NOMS.slice();
+      d.prochain = d.prochain === 1 ? 1 : 0;
+      const p = d.p;
+      if (p && (typeof p.reste !== 'number' || p.reste < 0 || p.reste > d.S.N || !Array.isArray(p.coups) || ![0, 1].includes(p.tour))) d.p = null;
+      return d;
+    } catch (e) { return null; }
+  }
+  function nouvellePartie(premier) { E.p = {reste: E.S.N, tour: premier, premier, coups: [], fin: false, gagnant: -1}; E.snaps = []; }
+  function jouerCoup(j, k) {
+    const p = E.p, avant = p.reste;
+    p.reste -= k; p.coups.push({j, k, reste: p.reste});
+    if (p.reste <= 0) {
+      p.reste = 0; p.fin = true; p.gagnant = j; E.score[j]++;
+      E.histo.push({n: E.score[0] + E.score[1], N: E.S.N, coups: p.coups.map(c => [c.j, c.k]), gagnant: j});
+      if (E.histo.length > 30) E.histo.splice(0, E.histo.length - 30);
+      E.prochain = E.S.debut === 'alterne' ? 1 - p.premier : +E.S.debut;
+    } else p.tour = 1 - j;
+    return avant;
+  }
+  async function animer(avant) {
+    ui.busy = true; ui.parties = [E.p.reste + 1, avant];
+    rendre(); sauver();
+    await attendre(reduit ? 0 : 430);
+    ui.parties = null; ui.busy = false;
+    rendre();
+  }
+  function focusPrincipal() {
+    const a = document.activeElement;
+    if (a && a !== document.body && !(R.contains(a) && a.closest('.op, .rangee'))) return;
+    const b = q('.actions .btn:not(:disabled)');
+    if (b) b.focus({preventScroll: true});
+  }
+  async function prendre(k) {
+    const p = E.p;
+    if (!pret() || ui.pense || p.fin || (o.ordi && p.tour === 1) || !C().includes(k) || k > p.reste) return;
+    E.snaps.push(JSON.parse(JSON.stringify(p)));
+    if (E.snaps.length > 40) E.snaps.shift();
+    await animer(jouerCoup(p.tour, k));
+    focusPrincipal(); planifier();
+  }
+  // L'ordinateur réfléchit un moment, comme un élève, puis joue
+  function planifier() {
+    clearTimeout(ui.t);
+    const p = E.p, attend = o.ordi && p && !p.fin && p.tour === 1;
+    if (!attend || !pret()) { if (ui.pense) { ui.pense = false; rendre(); } return; }
+    const prof = Nim.profondeur(E.S.niveau);
+    if (!ui.pense) { ui.pense = true; rendre(); }
+    ui.t = setTimeout(() => coupOrdi(prof), 650 + 160 * prof + Math.random() * 450);
+  }
+  async function coupOrdi(prof) {
+    const p = E.p;
+    ui.pense = false;
+    if (!(o.ordi && !p.fin && p.tour === 1 && pret())) { rendre(); return; }
+    await animer(jouerCoup(1, Nim.coupEleve(p.reste, C(), prof)));
+    focusPrincipal();
+  }
+  function annuler() {
+    if (!pret() || ui.pense || E.p.fin || !E.snaps.length) return;
+    E.p = E.snaps.pop();
+    rendre(); sauver(); focusPrincipal(); planifier();
+  }
+  function recommencer() {
+    if (!pret() || ui.pense || E.p.fin || !E.p.coups.length) return;
+    nouvellePartie(E.p.premier);
+    rendre(); sauver(); focusPrincipal(); planifier();
+  }
+  function nouvelle() {
+    if (!pret() || !E.p.fin) return;
+    nouvellePartie(E.prochain);
+    rendre(); sauver(); focusPrincipal(); planifier();
+  }
+  function raz() {
+    if (!pret()) return;
+    const b = q('.b-raz'), txt = 'Remettre les scores à zéro';
+    clearTimeout(ui.razT);
+    if (!ui.raz) {
+      ui.raz = true; b.textContent = 'Confirmer : effacer les scores et les parties';
+      ui.razT = setTimeout(() => { ui.raz = false; b.textContent = txt; }, 4000);
+      return;
+    }
+    ui.raz = false; b.textContent = txt;
+    E.score = [0, 0]; E.histo = [];
+    rendre(); sauver();
+  }
+  const quiAPris = (p, i) => { const c = p.coups.find(c => i > c.reste && i <= c.reste + c.k); return c ? c.j : -1; };
+  const phraseDebut = j => (o.ordi ? (j ? 'c’est l’ordinateur qui commence.' : 'c’est vous qui commencez.') : `c’est ${esc(nom(j))} qui commence.`);
+  const prend = c => (o.ordi && c.j === 0 ? 'prenez' : 'prend');
+
+  function rendre() {
+    const p = E.p, Cc = C(), N = E.S.N, tourOrdi = o.ordi && !p.fin && p.tour === 1;
+    const off = ui.busy || ui.pense, main = !off && !p.fin && !tourOrdi;
+    // Les deux joueurs
+    R.querySelectorAll('.place').forEach(s => {
+      const j = +s.dataset.j;
+      s.classList.toggle('actif', !p.fin && p.tour === j);
+      s.classList.toggle('gagne', p.fin && p.gagnant === j);
+      const inp = s.querySelector('input.nom');
+      if (inp && document.activeElement !== inp) inp.value = nom(j);
+      s.querySelector('.pts b').textContent = E.score[j];
+      s.querySelector('.pts span').textContent = E.score[j] > 1 ? 'victoires' : 'victoire';
+      const badge = p.fin ? (p.gagnant === j ? 'a gagné !' : '') : p.tour === j ? (o.ordi && j === 1 ? (ui.pense ? 'réfléchit…' : 'joue') : 'à jouer') : '';
+      s.querySelector('.badge').innerHTML = badge ? `<span>${badge}</span>` : '';
+    });
+    if (o.ordi) q('.niveau').textContent = `niveau ${NIVEAUX[E.S.niveau].nom}`;
+    // La rangée d'allumettes
+    const rg = q('.rangee');
+    rg.style.setProperty('--n', N);
+    rg.setAttribute('aria-label', `Allumettes : il en reste ${p.reste} sur ${N}`);
+    let h = '';
+    for (let i = 1; i <= N; i++) {
+      const k = p.reste - i + 1, prise = i > p.reste, j = prise ? quiAPris(p, i) : -1;
+      const cls = 'allu' + (prise ? ' prise' : '') + (ui.parties && i >= ui.parties[0] && i <= ui.parties[1] ? ' part' : '');
+      h += '<div class="case">' + (main && !prise && Cc.includes(k)
+        ? `<button class="${cls}" type="button" data-k="${k}" data-n="${i}" aria-label="Prendre ${pl(k, 'allumette')}"></button>`
+        : `<div class="${cls}" aria-hidden="true"></div>`) + `<i class="qui${j >= 0 ? ' j' + j : ''}" aria-hidden="true"></i></div>`;
+    }
+    rg.innerHTML = h;
+    q('.reste').innerHTML = p.reste ? `Il reste <b>${p.reste}</b> allumette${p.reste > 1 ? 's' : ''}` : 'Plus aucune allumette';
+    // Le panneau
+    let titre, texte = '', actions;
+    const der = p.coups[p.coups.length - 1];
+    if (!p.fin) {
+      const j = p.tour;
+      titre = o.ordi ? (j ? (ui.pense ? 'L’ordinateur réfléchit…' : 'À l’ordinateur de jouer') : 'À vous de jouer') : `À ${nom(j)} de jouer`;
+      if (der) texte += `<p class="fait j${der.j}"><i class="pion"></i><span>${esc(cap(qui(der.j)))} ${o.ordi && der.j === 0 ? 'avez pris' : 'a pris'} ${pl(der.k, 'allumette')}.</span></p>`;
+      else texte += `<p>Nouvelle partie&nbsp;: ${phraseDebut(j)}</p>`;
+      texte += o.ordi
+        ? (j ? `<p>Il reste ${pl(p.reste, 'allumette')}.</p>` : `<p>Il reste ${pl(p.reste, 'allumette')}. Combien en prenez-vous&nbsp;? Vous pouvez aussi cliquer directement sur les allumettes.</p>`)
+        : `<p>Il reste ${pl(p.reste, 'allumette')}. ${esc(nom(j))} en prend combien&nbsp;? On peut aussi cliquer directement sur les allumettes.</p>`;
+      actions = Cc.map(k => `<button class="btn j${j}" type="button" data-prendre="${k}"${k > p.reste || off || tourOrdi ? ' disabled' : ''}>Prendre ${pl(k, 'allumette')}</button>`).join('');
+    } else {
+      const g = p.gagnant;
+      titre = o.ordi ? (g ? 'L’ordinateur a gagné' : 'Vous avez gagné !') : `${nom(g)} a gagné !`;
+      texte = `<p>${esc(cap(qui(g)))} ${o.ordi && !g ? 'avez pris' : 'a pris'} la dernière allumette.</p>`;
+      if (o.ordi) texte += `<p class="bulle">L’ordinateur&nbsp;: «&nbsp;${MOTS[g][(E.score[0] + E.score[1]) % 3]}&nbsp;»</p>`;
+      texte += `<p>Prochaine partie&nbsp;: ${phraseDebut(E.prochain)}</p>`;
+      actions = `<button class="btn b-nouvelle" type="button"${off ? ' disabled' : ''}>Nouvelle partie</button>`;
+    }
+    q('.etat-titre').textContent = titre;
+    q('.etat-texte').innerHTML = texte;
+    q('.actions').innerHTML = actions;
+    let liens = '';
+    if (!p.fin) {
+      if (E.snaps.length) liens += `<button class="lien b-annuler" type="button"${off ? ' disabled' : ''}>${o.ordi ? 'Annuler mon dernier coup' : 'Annuler le dernier coup'}</button>`;
+      if (p.coups.length) liens += `<button class="lien b-recommencer" type="button"${off ? ' disabled' : ''}>Recommencer la partie</button>`;
+    }
+    q('.op .liens').innerHTML = liens;
+    q('.log-zone').innerHTML = p.coups.length ? '<ol class="log">' + p.coups.map(c => `<li><b class="j${c.j}">${esc(nom(c.j))}</b> ${prend(c)} ${pl(c.k, 'allumette')}. Reste ${c.reste}.</li>`).join('') + '</ol>' : '<p class="vide">Aucun coup joué pour l’instant.</p>';
+    rendreScores();
+    // Règles
+    const tous = t => R.querySelectorAll(`[data-t=${t}]`);
+    tous('N').forEach(e => { e.textContent = N; });
+    tous('coups').forEach(e => { e.textContent = liste(Cc.map(String), 'ou'); });
+    const P = Nim.perdantes(N, Cc), L = P.findIndex((x, n) => n > 0 && x);
+    tous('indice').forEach(e => { e.textContent = `Partez de la fin. Avec ${liste(Cc.map(String), 'ou')} allumette${Cc.length > 1 ? 's' : ''}, celui ou celle qui joue gagne tout de suite.` + (L > 0 ? ` Et avec ${L} ? Remontez ainsi jusqu’à ${N} allumettes.` : ''); });
+    tous('niveau').forEach(e => { e.textContent = NIVEAUX[E.S.niveau].regle; });
+  }
+  function rendreScores() {
+    const [a, b] = E.score;
+    let t;
+    if (!a && !b) t = 'Aucune partie terminée pour l’instant';
+    else if (a === b) t = `Égalité : ${a} partout`;
+    else if (o.ordi) t = a > b ? `Vous menez ${a} à ${b}` : `L’ordinateur mène ${b} à ${a}`;
+    else t = `${nom(a > b ? 0 : 1)} mène ${Math.max(a, b)} à ${Math.min(a, b)}`;
+    q('.score-titre').textContent = t;
+    q('.scores').innerHTML = [0, 1].map(j => `<div class="j${j}"><dt>${esc(nom(j))}</dt><dd>${E.score[j]}</dd></div>`).join('');
+    q('.histo-zone').innerHTML = E.histo.length ? '<ol class="histo">' + E.histo.slice(-12).reverse().map(x => {
+      let r = x.N, seq = `<span>${x.N}</span>`;
+      for (const [j, k] of x.coups) { r -= k; seq += `<span class="pas j${j}"><span class="sr">${esc(nom(j))} prend ${k}, reste </span><span aria-hidden="true">−${k}</span></span><span>${r}</span>`; }
+      return `<li><span class="h-num">Partie ${x.n}</span><span class="h-seq">${seq}</span><span class="h-res">gagnée par ${esc(qui(x.gagnant))}</span></li>`;
+    }).join('') + '</ol>' : '<p class="vide">Les parties terminées s’afficheront ici, avec tous leurs coups.</p>';
+  }
+  // Réglages
+  const f = q('.f-reglages');
+  function lireR() {
+    const c = f.elements.coups.value, d = f.elements.debut.value, nv = o.ordi ? f.elements.niveau.value : E.S.niveau;
+    return {N: borne(f.elements.N.value, 4, 20), coups: PRESETS[c] ? c : '12', debut: ['alterne', '0', '1'].includes(d) ? d : 'alterne', niveau: NIVEAUX[nv] ? nv : 'moyen'};
+  }
+  function majOptions() {
+    if (o.ordi) return;
+    f.elements.debut.options[1].textContent = 'Toujours ' + nom(0);
+    f.elements.debut.options[2].textContent = 'Toujours ' + nom(1);
+  }
+  function majNoteR() {
+    const X = lireR(), S = E.S, struct = X.N !== S.N || X.coups !== S.coups;
+    q('.r-note').textContent = struct && E.p.coups.length && !E.p.fin ? 'Appliquer arrêtera la partie en cours.' : '';
+    if (o.ordi) q('.niv-note').textContent = NIVEAUX[X.niveau].texte;
+  }
+  function remplirR() {
+    f.elements.N.value = E.S.N; f.elements.coups.value = E.S.coups; f.elements.debut.value = E.S.debut;
+    if (o.ordi) f.elements.niveau.value = E.S.niveau;
+    majOptions(); majNoteR();
+  }
+  function appliquerR() {
+    if (ui.busy || bloque(o.vue)) return;
+    const X = lireR(), S = E.S, struct = X.N !== S.N || X.coups !== S.coups, debutChange = X.debut !== S.debut;
+    clearTimeout(ui.t); ui.pense = false;
+    E.S = X;
+    if (debutChange && X.debut !== 'alterne') E.prochain = +X.debut;
+    const enCours = !E.p.fin && E.p.coups.length;
+    // Nouvelle partie tout de suite si les règles changent, ou si la partie en cours n'a pas commencé
+    const premier = debutChange && X.debut !== 'alterne' ? +X.debut : E.p.fin ? E.prochain : E.p.premier;
+    if (struct || (!E.p.fin && !E.p.coups.length)) nouvellePartie(premier);
+    remplirR(); rendre(); sauver(); planifier();
+    q('.r-note').textContent = struct ? 'Réglages appliqués : nouvelle partie.' : enCours && debutChange ? 'Réglages appliqués. Le premier joueur changera dès la prochaine partie.' : 'Réglages appliqués.';
+  }
+  f.addEventListener('submit', e => { e.preventDefault(); appliquerR(); });
+  f.addEventListener('input', majNoteR);
+  f.addEventListener('change', majNoteR);
+  // Clics, survol des allumettes, prénoms
+  R.addEventListener('click', e => {
+    const t = e.target.closest('button');
+    if (!t || !R.contains(t) || t.closest('form')) return;
+    if (t.dataset.prendre) prendre(+t.dataset.prendre);
+    else if (t.matches('button.allu')) prendre(+t.dataset.k);
+    else if (t.classList.contains('b-nouvelle')) nouvelle();
+    else if (t.classList.contains('b-annuler')) annuler();
+    else if (t.classList.contains('b-recommencer')) recommencer();
+    else if (t.classList.contains('b-raz')) raz();
+  });
+  const rg = q('.rangee');
+  const viser = j => { const r = E.p.reste; rg.querySelectorAll('.allu').forEach((el, idx) => el.classList.toggle('vise', j > 0 && idx + 1 >= j && idx + 1 <= r)); };
+  rg.addEventListener('pointerover', e => { const a = e.target.closest('button.allu'); viser(a ? +a.dataset.n : 0); });
+  rg.addEventListener('pointerleave', () => viser(0));
+  rg.addEventListener('focusin', e => { const a = e.target.closest('button.allu'); viser(a ? +a.dataset.n : 0); });
+  rg.addEventListener('focusout', () => viser(0));
+  R.querySelectorAll('input.nom').forEach(inp => {
+    const j = +inp.closest('.place').dataset.j;
+    inp.addEventListener('input', () => { E.noms[j] = inp.value.slice(0, 20); sauver(); rendre(); majOptions(); });
+    inp.addEventListener('blur', () => { inp.value = nom(j); });
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter') inp.blur(); });
+  });
+
+  E = valide(lire(o.cle)) || neufE();
+  if (!E.p) nouvellePartie(E.S.debut === 'alterne' ? E.prochain : +E.S.debut);
+  remplirR(); rendre();
+  return {
+    rendre, planifier,
+    touche(k) {
+      const p = E.p;
+      if (!pret() || ui.pense || p.fin || (o.ordi && p.tour === 1) || !C().includes(k) || k > p.reste) return false;
+      prendre(k); return true;
+    }
+  };
+}
+const D = creerDuel($('#vue-a-deux'), {cle: 'nim-a-deux', vue: 'a-deux', ordi: false});
+const O = creerDuel($('#vue-contre-ordinateur'), {cle: 'nim-contre-ordinateur', vue: 'contre-ordinateur', ordi: true});
+
+/* ---------- Page 4 : l'espace enseignant ---------- */
+const Pilote = {
+  note: '', ouvert: false,
+  connexion() {
+    if (Classe.cherche) return ['', 'Recherche du serveur de la classe…'];
+    if (Classe.mode === 'serveur') {
+      if (Classe.perdu) return ['ko', 'Le serveur de la classe ne répond plus : vérifiez que sa fenêtre est toujours ouverte.'];
+      return ['ok', Classe.codeOk ? 'Connecté au serveur de la classe.' : 'Connecté au serveur de la classe. Tapez votre code pour piloter les pages.'];
+    }
+    if (Classe.mode === 'claude') {
+      if (Classe.erreur) return ['ko', 'claude.ai ne répond pas : le blocage est indisponible pour l’instant.'];
+      if (!Classe.proprio) return ['ko', 'Seul le propriétaire de cette page peut bloquer les pages des élèves.'];
+      return ['ok', 'Page ouverte sur claude.ai : le blocage touche les personnes connectées à leur compte claude.ai. Pour une classe, utilisez plutôt le serveur de la classe.'];
+    }
+    if (Classe.plateforme) return ['ko', 'Le blocage n’est pas disponible ici : il faut être connecté à claude.ai. Pour une classe, utilisez le serveur de la classe.'];
+    return ['ko', 'Pas de serveur de la classe : ouverte seule, cette page ne peut rien bloquer. Voyez ci-dessous comment lancer le serveur.'];
+  },
+  rendre() {
+    const e = Classe.etat, ok = peutPiloter(), nb = Object.keys(PAGES).filter(p => e.bloque[p]).length;
+    const [cls, txt] = Pilote.connexion();
+    $('#p-connexion').className = 'connexion ' + cls;
+    $('#p-connexion span').textContent = txt;
+    $('#f-code').hidden = !(Classe.mode === 'serveur' && !Classe.codeOk && !Classe.perdu);
+    $('#p-code-note').textContent = !Classe.codeOk && Pilote.note ? Pilote.note : 'Le code s’affiche au lancement du serveur, ou c’est celui choisi à son installation.';
+    $('#p-titre').textContent = nb === 0 ? 'Les 3 pages des élèves sont ouvertes' : nb === 3 ? 'Les 3 pages des élèves sont bloquées' : `${nb} page${nb > 1 ? 's' : ''} sur 3 ${nb > 1 ? 'sont bloquées' : 'est bloquée'}`;
+    const g = $('#p-stop');
+    g.disabled = !ok; g.classList.toggle('rouvrir', nb === 3);
+    g.querySelector('.lib').textContent = nb === 3 ? 'Tout débloquer' : 'Tout bloquer';
+    for (const li of $$('#p-pages li')) {
+      const p = li.dataset.vue, b = !!e.bloque[p], n = e.connectes ? e.connectes[p] : null, bt = li.querySelector('.bascule'), et = li.querySelector('.p-etat');
+      et.textContent = b ? 'bloquée' : 'ouverte'; et.classList.toggle('bloquee', b);
+      bt.disabled = !ok; bt.textContent = b ? 'Débloquer' : 'Bloquer';
+      bt.setAttribute('aria-label', `${b ? 'Débloquer' : 'Bloquer'} la page « ${PAGES[p]} »`);
+      li.querySelector('.p-nb').textContent = n == null ? '' : n ? `${n} écran${n > 1 ? 's' : ''} ouvert${n > 1 ? 's' : ''} sur cette page` : 'aucun écran ouvert sur cette page';
+    }
+    const m = $('#p-msg');
+    m.disabled = !ok;
+    if (document.activeElement !== m) m.value = e.message;
+    $$('#p-sugg .puce').forEach(b => { b.disabled = !ok; });
+    $('#p-apercu-msg').textContent = m.value.trim() || MSG;
+    $('#p-note').textContent = Classe.codeOk || Classe.mode === 'claude' ? Pilote.note : '';
+    if (!Pilote.ouvert && !Classe.cherche && !Classe.mode && !Classe.plateforme) { Pilote.ouvert = true; $('#d-serveur').open = true; }
+  }
+};
+let tMsg = 0;
+function envoyerMessage() {
+  clearTimeout(tMsg);
+  const m = $('#p-msg').value.trim().slice(0, 140) || MSG;
+  if (m !== Classe.etat.message) changer({message: m});
+}
+$('#p-msg').addEventListener('input', () => { $('#p-apercu-msg').textContent = $('#p-msg').value.trim() || MSG; clearTimeout(tMsg); tMsg = setTimeout(envoyerMessage, 800); });
+$('#p-msg').addEventListener('change', envoyerMessage);
+$('#p-sugg').addEventListener('click', e => { const b = e.target.closest('.puce'); if (!b) return; $('#p-msg').value = b.textContent; $('#p-apercu-msg').textContent = b.textContent; envoyerMessage(); });
+$('#p-stop').addEventListener('click', () => {
+  const tout = Object.keys(PAGES).every(p => Classe.etat.bloque[p]), b = {};
+  for (const p in PAGES) b[p] = !tout;
+  changer({bloque: b, message: $('#p-msg').value.trim().slice(0, 140) || MSG});
+});
+$('#p-pages').addEventListener('click', e => {
+  const bt = e.target.closest('.bascule');
+  if (!bt) return;
+  const p = bt.closest('li').dataset.vue;
+  changer({bloque: {[p]: !Classe.etat.bloque[p]}, message: $('#p-msg').value.trim().slice(0, 140) || MSG});
+});
+$('#f-code').addEventListener('submit', e => {
+  e.preventDefault();
+  const c = $('#p-code').value.trim();
+  if (!c) return;
+  $('#p-code').value = '';
+  verifierCode(c);
+});
+
+/* ---------- Navigation entre les pages ---------- */
+function montrerVue() {
+  if (location.hash === '#version-1' || location.hash === '#version-2') { try { history.replaceState(null, '', '#machine'); } catch (e) {} }
+  const v = vueDuHash(), change = v !== vue;
+  vue = v;
+  $$('.vue').forEach(s => { s.hidden = s.dataset.vue !== v; });
+  $$('.onglets a').forEach(a => { if (a.dataset.vue === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+  document.title = VUES[v] + ' · Le jeu de Nim';
+  appliquerVerrou();
+  if (v === 'machine') { dessinerCourbe(); planifier(); } else clearTimeout(minuteur);
+  O.planifier();
+  if (v === 'enseignant') Pilote.rendre();
+  if (change && Classe.mode === 'serveur') sonder();
 }
 
 /* ---------- Branchements ---------- */
 document.addEventListener('click', e => {
-  const t = e.target.closest('button, .verre, a[role=tab]');
-  if (!t) return;
-  if (t.matches('a[role=tab]')) { if (ui.busy) e.preventDefault(); return; }
+  const t = e.target.closest('#vue-machine button, #vue-machine .verre');
+  if (!t || bloque('machine')) return;
   if (t.id === 'b-tirer' || (t.classList.contains('verre') && t.closest('.col.actif'))) tirage();
   else if (t.dataset.prendre) jouer(+t.dataset.prendre);
   else if (t.matches('button.allu')) jouer(+t.dataset.k);
@@ -706,45 +1570,43 @@ plateau.addEventListener('pointerleave', () => viser(0));
 plateau.addEventListener('focusin', e => { const a = e.target.closest('button.allu'); viser(a ? +a.dataset.n : 0); });
 plateau.addEventListener('focusout', () => viser(0));
 addEventListener('keydown', e => {
-  if (!store || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, select, textarea')) return;
-  const k = +e.key, m = cur();
-  if (k && m.phase === 'jeu' && m.tour === 'humain' && Moteur.coups(store.S).includes(k) && k <= m.reste) { e.preventDefault(); jouer(k); }
+  if (!store || e.altKey || e.ctrlKey || e.metaKey || e.target.closest('input, select, textarea') || bloque()) return;
+  const k = +e.key;
+  if (!k) return;
+  if (vue === 'machine') {
+    const m = cur();
+    if (m.phase === 'jeu' && m.tour === 'humain' && Moteur.coups(store.S).includes(k) && k <= m.reste) { e.preventDefault(); jouer(k); }
+  } else if (vue === 'a-deux' ? D.touche(k) : vue === 'contre-ordinateur' && O.touche(k)) e.preventDefault();
 });
-addEventListener('hashchange', () => {
-  const v = verHash();
-  if (!v || !store || v === store.ui.ver) return;
-  if (ui.busy) { try { history.replaceState(null, '', '#version-' + store.ui.ver); } catch (e) {} return; }
-  store.ui.ver = v; sauver(); rendre(); planifier();
-});
+addEventListener('hashchange', montrerVue);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Classe.mode === 'serveur') sonder(); });
 $('#auto').addEventListener('change', e => { store.ui.auto = e.target.checked; sauver(); planifier(); });
 $('#f-entr').addEventListener('submit', e => {
   e.preventDefault();
   const m = cur();
-  if (ui.busy) return;
+  if (ui.busy || bloque('machine')) return;
   if (!(m.phase === 'appris' || (m.phase === 'jeu' && !m.log.length))) { $('#e-note').textContent = 'Terminez d’abord la partie en cours, ou recommencez-la.'; return; }
-  const adv = $('#e-adv').value === 'hasard' ? 'hasard' : 'expert', nb = borne($('#e-nb').value, 1, 500), avant = m.hist.length;
+  const v = $('#e-adv').value, adv = ['expert', 'eleve', 'hasard'].includes(v) ? v : 'expert', nb = borne($('#e-nb').value, 1, 500), avant = m.hist.length;
   clearTimeout(minuteur);
-  Moteur.entrainer(m, store.S, store.ui.ver, adv, nb);
+  Moteur.entrainer(m, store.S, adv, nb);
   const g = m.hist.slice(avant).filter(p => p.g).length;
-  $('#e-note').textContent = `${nb} parties jouées contre ${adv === 'expert' ? 'un joueur expert' : 'un joueur qui joue au hasard'} : la machine en a gagné ${g}.`;
+  $('#e-note').textContent = `${nb} parties jouées contre ${{expert: 'un joueur expert', eleve: 'un élève virtuel', hasard: 'un joueur qui joue au hasard'}[adv]} : la machine en a gagné ${g}.`;
   rendre(); sauver(); planifier();
 });
 $('#r-coups').addEventListener('change', () => { if ($('#r-coups').value === '134' && +$('#r-n').value === 8) $('#r-n').value = 10; majNote(); });
 $('#f-reglages').addEventListener('input', majNote);
-$('#f-reglages').addEventListener('submit', e => { e.preventDefault(); appliquer(); });
+$('#f-reglages').addEventListener('submit', e => { e.preventDefault(); if (!bloque('machine')) appliquer(); });
 const roCourbe = new ResizeObserver(() => dessinerCourbe());
 roCourbe.observe($('#fig'));
 
-function demarrer(data) {
-  store = valide(data) || charger() || neuf();
-  store.ui.ver = verHash() || store.ui.ver || 1;
-  $('#auto').checked = !!store.ui.auto;
-  remplirReglages();
-  rendre(); planifier();
-}
-window.claude?.hot?.snapshot?.(() => store);
-if (window.claude?.hot?.ready) window.claude.hot.ready(demarrer);
-else demarrer(window.claude?.hot?.data ?? {});
+/* ---------- Démarrage ---------- */
+store = charger() || neuf();
+$('#auto').checked = !!store.ui.auto;
+remplirReglages();
+rendre();
+vue = vueDuHash();
+montrerVue();
+brancherClasse();
 }
 </script>
 </body>
