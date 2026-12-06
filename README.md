@@ -183,7 +183,7 @@ dans `nim.caddy`.
 5. **Le site dans Caddy** :
 
    ```bash
-   sed 's/DOMAINE/nim.exemple.org/' /opt/nim/deploy/nim.caddy | sudo tee /etc/caddy/nim.caddy
+   sed 's/^DOMAINE/nim.exemple.org/' /opt/nim/deploy/nim.caddy | sudo tee /etc/caddy/nim.caddy
    ```
 
    Ajouter la ligne `import /etc/caddy/nim.caddy` dans `/etc/caddy/Caddyfile`, à côté des autres `import`, puis :
