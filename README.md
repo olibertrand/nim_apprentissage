@@ -13,15 +13,17 @@ Tout tient dans `index.html`. On passe d'une page à l'autre par les onglets en 
 |---|---|---|
 | La machine qui apprend | `index.html#machine` | La machine de gobelets et de billes, avec punition et récompense. |
 | À deux | `index.html#a-deux` | Deux élèves face à face sur le même écran. |
-| Contre l'ordinateur | `index.html#contre-ordinateur` | Un élève seul contre un ordinateur qui joue comme un élève. |
+| Contre l'ordinateur | `index.html#contre-ordinateur` | Un élève seul contre un ordinateur qui joue comme un élève. C'est la page d'accueil. |
 | Espace enseignant | `index.html#enseignant` | Bloquer les trois autres pages pour toute la classe. |
 
-L'espace enseignant n'a pas d'onglet : on l'ouvre par son lien direct ou par le lien en bas de page.
+L'adresse seule, sans `#` (par exemple `https://nim.exemple.org`), ouvre la page « Contre l'ordinateur », tout comme
+un clic sur le nom du site. L'espace enseignant n'a pas d'onglet : on l'ouvre par son lien direct ou par le lien en
+bas de page.
 
 ## Utilisation
 
 - **Seul, sans blocage** : ouvrir `index.html` dans un navigateur. Il n'y a rien à installer et la page marche
-  hors ligne (seules les polices viennent de Google Fonts ; sans connexion, des polices standard les remplacent).
+  hors ligne : elle ne charge rien depuis l'extérieur, ses polices sont intégrées.
 - **En classe, avec blocage** : lancer le serveur de la classe (voir plus bas). Les élèves ouvrent la page depuis
   ce serveur, et l'enseignant les bloque depuis son espace.
 - **En ligne, avec blocage** : installer le serveur de la classe sur un serveur web, derrière Caddy (voir plus bas).
@@ -236,3 +238,4 @@ surtout contre un adversaire qui connaît la stratégie gagnante.
 - `index.html` : les quatre pages (HTML, CSS et JavaScript dans un seul fichier).
 - `serveur.py` : le serveur de la classe, pour le blocage.
 - `deploy/` : les modèles pour installer le jeu sur un serveur en ligne, derrière Caddy.
+- `polices/` : l'origine et les licences des deux polices intégrées à la page (Lexend et Permanent Marker).
